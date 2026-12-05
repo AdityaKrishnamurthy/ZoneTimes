@@ -6,120 +6,198 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZoneTimes – Live World Clock & Timezone Converter</title>
   <meta name="description"
-    content="ZoneTimes is a responsive web app showing live clocks for world time zones and a built-in timezone converter.">
+    content="ZoneTimes is a fast, responsive world clock with live clocks for any time zone and a built-in timezone converter.">
   <meta name="author" content="AdityaKrishnamurthy">
   <meta name="keywords"
     content="world clock, time zones, timezone converter, UTC, IST, PST, responsive clock, JavaScript">
   <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0f0f1a">
+  <link rel="canonical" href="https://adityakrishnamurthy.github.io/ZoneTimes/">
+  <meta property="og:type" content="website" />
   <meta property="og:title" content="ZoneTimes – Live World Clock & Timezone Converter" />
   <meta property="og:description"
     content="Track world time zones in real time and convert between any two timezones." />
-  <meta property="og:image" content="https://adityakrishnamurthy.github.io/ZoneTimes/media/favicon.png" />
+  <meta property="og:image" content="https://adityakrishnamurthy.github.io/ZoneTimes/media/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:url" content="https://adityakrishnamurthy.github.io/ZoneTimes/" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" type="image/png" href="media/favicon.png" sizes="512x512">
-  <link rel="icon" type="image/png" sizes="32x32" href="media/favicon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="media/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="media/icon-192.png">
+  <link rel="apple-touch-icon" href="media/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script>
+    /* Apply the saved theme before first paint to avoid a dark/light flash. */
+    (function () {
+      try {
+        var d = document.documentElement;
+        var mode = localStorage.getItem("zonetimes-theme-mode") ||
+          (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        var slug = localStorage.getItem(mode === "light" ? "zonetimes-light-theme" : "zonetimes-dark-theme");
+        if (mode === "light") d.classList.add("light");
+        if (slug && /^theme-[a-z-]+$/.test(slug)) d.classList.add(slug);
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
 </head>
 
 <body>
-  <header>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 16.5v-5M12 7.6v.01"/></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 21.5a9.5 9.5 0 1 1 9.5-9.5c0 2.1-1.7 3-3.4 3h-1.6a2 2 0 0 0-1.5 3.3 1.9 1.9 0 0 1-1.5 3.2z"/><circle cx="7.5" cy="11" r="1.1"/><circle cx="11" cy="7" r="1.1"/><circle cx="16" cy="8.5" r="1.1"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20.5 20.5-4.8-4.8"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.2 2"/></symbol>
+      <symbol id="i-swap" viewBox="0 0 24 24"><path d="m7 4-4 4 4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M17 7 7 17M7 7l10 10"/></symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-day" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1 1M17.4 17.4l1 1M5.6 18.4l1-1M17.4 6.6l1-1"/></symbol>
+      <symbol id="i-night" viewBox="0 0 24 24"><path d="M19.5 14A7.5 7.5 0 1 1 10 4.5a5.8 5.8 0 0 0 9.5 9.5z"/></symbol>
+    </defs>
+  </svg>
+
+  <a class="skip-link" href="#clockContainer">Skip to world clocks</a>
+
+  <header class="site-header">
     <h1 class="logo-title">
-      <a href="." id="logoLink" class="logo-link" title="Reload ZoneTimes">
-        <img src="media/favicon.png" alt="ZoneTime logo" class="logo-icon" />
+      <a href="./" class="logo-link">
+        <img src="media/favicon-32.png" srcset="media/favicon-32.png 32w, media/icon-192.png 192w" sizes="28px"
+          width="28" height="28" alt="" class="logo-icon" />
         ZoneTimes
       </a>
     </h1>
     <div class="header-actions">
-      <button id="infoBtn" type="button" title="Timezone & Abbreviation Guide" aria-label="Timezone Guide">ℹ️</button>
+      <button id="infoBtn" class="icon-btn" type="button" title="Timezone guide" aria-label="Timezone guide"
+        aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+      </button>
       <div class="theme-switcher-wrap">
-        <button id="themeSwitcherBtn" type="button" title="Choose theme" aria-label="Choose theme" aria-expanded="false">🎨</button>
-        <div id="themeSwitcherPanel" class="theme-switcher-panel hidden"></div>
+        <button id="themeSwitcherBtn" class="icon-btn" type="button" title="Choose theme" aria-label="Choose theme"
+          aria-expanded="false" aria-controls="themeSwitcherPanel">
+          <svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg>
+        </button>
+        <div id="themeSwitcherPanel" class="theme-switcher-panel hidden" role="group" aria-label="Themes"></div>
       </div>
-      <button id="toggleTheme" title="Toggle light/dark">🌙</button>
+      <button id="toggleTheme" class="icon-btn" type="button" title="Toggle light/dark mode"
+        aria-label="Switch to light mode">
+        <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
     </div>
   </header>
 
+  <section id="localHero" class="hero hidden" aria-label="Your local time"></section>
+
   <div class="controls">
     <div class="search-wrapper">
-      <input type="text" id="searchInput" placeholder="Search city or timezone..." autocomplete="off" />
+      <label for="searchInput" class="visually-hidden">Add a clock: search city, country or timezone</label>
+      <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="text" id="searchInput" placeholder="Add a clock: city, country or abbreviation (IST, PST)…"
+        autocomplete="off" spellcheck="false" enterkeyhint="go" />
       <div id="searchResults" class="search-results hidden"></div>
     </div>
-    <button id="toggleConverter" class="converter-toggle" type="button" aria-expanded="false" aria-controls="converterPanel">
-      <span class="conv-icon">⏱</span> Time Converter
+    <button id="toggleConverter" class="converter-toggle" type="button" aria-expanded="true"
+      aria-controls="converterPanel">
+      <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Time Converter
     </button>
   </div>
 
-  <section id="converterPanel" class="converter-panel collapsed">
+  <section id="converterPanel" class="converter-panel" aria-label="Time converter">
     <div class="converter-inner">
       <div class="converter-grid">
-        <div class="converter-field">
+        <div class="converter-field field-from">
           <label for="fromTzInput">From</label>
           <div class="tz-search-wrapper">
-            <input type="text" id="fromTzInput" placeholder="Search timezone..." autocomplete="off" />
+            <input type="text" id="fromTzInput" placeholder="City, zone or UTC-5" autocomplete="off" spellcheck="false" />
             <div id="fromResults" class="tz-results hidden"></div>
           </div>
         </div>
-        <button id="swapTz" class="swap-btn" title="Swap timezones">⇄</button>
-        <div class="converter-field">
+        <button id="swapTz" class="swap-btn" type="button" title="Swap timezones" aria-label="Swap timezones">
+          <svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg>
+        </button>
+        <div class="converter-field field-to">
           <label for="toTzInput">To</label>
           <div class="tz-search-wrapper">
-            <input type="text" id="toTzInput" placeholder="Search timezone..." autocomplete="off" />
+            <input type="text" id="toTzInput" placeholder="City, zone or UTC-5" autocomplete="off" spellcheck="false" />
             <div id="toResults" class="tz-results hidden"></div>
           </div>
         </div>
-        <div class="converter-field">
-          <label for="convDate">Date (DD-MM-YYYY)</label>
+        <div class="converter-field field-date">
+          <label for="convDate">Date <span class="label-hint">DD-MM-YYYY</span></label>
           <div class="date-picker-wrap">
-            <input type="text" id="convDate" placeholder="DD-MM-YYYY" inputmode="numeric" maxlength="10" autocomplete="off" />
-            <button type="button" id="datePickerBtn" class="date-picker-btn" title="Open calendar" aria-label="Open calendar">📅</button>
+            <input type="text" id="convDate" placeholder="DD-MM-YYYY" inputmode="numeric" maxlength="10"
+              autocomplete="off" />
+            <button type="button" id="datePickerBtn" class="date-picker-btn" title="Open calendar"
+              aria-label="Open calendar" aria-expanded="false" aria-controls="datePicker">
+              <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+            </button>
             <div id="datePicker" class="date-picker hidden" role="dialog" aria-label="Choose date"></div>
           </div>
         </div>
-        <div class="converter-field">
+        <div class="converter-field field-time">
           <label for="convTime">Time</label>
           <div class="time-picker-wrap">
-            <input type="text" id="convTime" placeholder="08:00" inputmode="numeric" autocomplete="off" />
-            <select id="convAmpm" class="ampm-select" aria-label="Select AM or PM">
+            <input type="text" id="convTime" placeholder="08:00" inputmode="numeric" autocomplete="off" maxlength="8" />
+            <select id="convAmpm" class="ampm-select" aria-label="AM or PM">
               <option value="AM">AM</option>
               <option value="PM" selected>PM</option>
             </select>
           </div>
         </div>
-        <div class="converter-field converter-actions">
-          <button id="useNow" class="btn-outline">Now</button>
-          <button id="doConvert" class="btn-primary">Convert</button>
+        <div class="converter-actions">
+          <button id="useNow" class="btn-outline" type="button">Now</button>
+          <button id="doConvert" class="btn-primary" type="button">Convert</button>
         </div>
       </div>
-      <div id="convResult" class="conv-result hidden"></div>
+      <div id="convResult" class="conv-result hidden" aria-live="polite"></div>
     </div>
   </section>
 
   <main>
-    <h2 class="visually-hidden">Live world clocks</h2>
-    <div class="clocks" id="clockContainer"></div>
+    <div class="clocks-toolbar">
+      <h2 class="section-title">World clocks <span id="clockCount" class="count"></span></h2>
+      <div class="toolbar-actions">
+        <div class="seg" role="group" aria-label="Sort clocks">
+          <button type="button" data-sort="custom" aria-pressed="true">Your order</button>
+          <button type="button" data-sort="offset" aria-pressed="false">By time</button>
+        </div>
+        <button type="button" id="resetClocks" class="btn-text">Reset</button>
+      </div>
+    </div>
+    <div class="clocks" id="clockContainer" tabindex="-1"></div>
+    <p id="emptyState" class="empty-state hidden">No clocks yet. Search for a city above to add one.</p>
   </main>
 
   <footer class="footer">
-    <div class="footer-credit">
-      Created by <a href="https://github.com/AdityaKrishnamurthy/" target="_blank" rel="noopener">AdityaKrishnamurthy</a>
-    </div>
+    Created by <a href="https://github.com/AdityaKrishnamurthy/" target="_blank" rel="noopener">AdityaKrishnamurthy</a>
   </footer>
 
   <div id="infoModalOverlay" class="modal-overlay hidden">
-    <div id="infoModal" class="info-modal" role="dialog" aria-labelledby="infoModalTitle">
+    <div id="infoModal" class="info-modal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
       <div class="info-modal-header">
-        <h3 id="infoModalTitle">ℹ️ Timezone & Abbreviation Guide</h3>
-        <button type="button" id="closeInfoModal" class="close-modal-btn" aria-label="Close guide">&times;</button>
+        <h3 id="infoModalTitle">Timezone &amp; abbreviation guide</h3>
+        <button type="button" id="closeInfoModal" class="icon-btn icon-btn-sm" aria-label="Close guide">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
       </div>
       <div class="info-modal-search">
-        <input type="text" id="infoSearchInput" placeholder="Search abbreviation (IST, PST), country, or city..." autocomplete="off" />
+        <label for="infoSearchInput" class="visually-hidden">Filter the guide</label>
+        <input type="text" id="infoSearchInput" placeholder="Filter by abbreviation (IST, PST), country or city…"
+          autocomplete="off" spellcheck="false" />
+        <p class="info-hint">Tap a city to add its clock.</p>
       </div>
       <div class="info-modal-body" id="infoModalBody"></div>
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 </body>
 
 </html>

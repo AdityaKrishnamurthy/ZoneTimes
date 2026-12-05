@@ -1,1794 +1,1627 @@
 'use strict';
 
+/* =====================================================================
+   DATA
+   ===================================================================== */
+
+// Reference guide. Every city listed must share the zone's offsets all year
+// (including DST rules), otherwise it gets its own entry.
 const TZ_REFERENCE = [
-  {
-    abbr: "UTC / GMT",
-    name: "Coordinated Universal Time / Greenwich Mean Time",
-    offset: "UTC+0:00",
-    country: "Global / United Kingdom",
-    cities: ["London", "Greenwich", "Reykjavik", "Dublin", "Lisbon", "Accra", "Dakar"],
-    zone: "UTC"
-  },
-  {
-    abbr: "IST",
-    name: "Indian Standard Time",
-    offset: "UTC+5:30",
-    country: "India",
-    cities: ["Kolkata", "New Delhi", "Mumbai", "Bengaluru", "Chennai", "Hyderabad", "Ahmedabad", "Pune", "Jaipur", "Surat", "Lucknow", "Chandigarh"],
-    zone: "Asia/Kolkata"
-  },
-  {
-    abbr: "PST / PDT",
-    name: "Pacific Time",
-    offset: "UTC-8:00 / UTC-7:00",
-    country: "United States, Canada & Mexico",
-    cities: ["Los Angeles", "San Francisco", "Seattle", "San Jose", "San Diego", "Vancouver", "Tijuana", "Las Vegas", "Portland", "Sacramento"],
-    zone: "America/Los_Angeles"
-  },
-  {
-    abbr: "EST / EDT",
-    name: "Eastern Time",
-    offset: "UTC-5:00 / UTC-4:00",
-    country: "United States, Canada & Bahamas",
-    cities: ["New York", "Toronto", "Washington D.C.", "Boston", "Miami", "Atlanta", "Philadelphia", "Montreal", "Ottawa", "Detroit", "Cleveland", "Baltimore"],
-    zone: "America/New_York"
-  },
-  {
-    abbr: "CST / CDT",
-    name: "Central Time (US & Canada)",
-    offset: "UTC-6:00 / UTC-5:00",
-    country: "United States, Canada & Mexico",
-    cities: ["Chicago", "Houston", "Dallas", "Austin", "San Antonio", "Mexico City", "Winnipeg", "Minneapolis", "New Orleans", "St. Louis"],
-    zone: "America/Chicago"
-  },
-  {
-    abbr: "MST / MDT",
-    name: "Mountain Time",
-    offset: "UTC-7:00 / UTC-6:00",
-    country: "United States, Canada & Mexico",
-    cities: ["Denver", "Phoenix", "Salt Lake City", "Calgary", "Edmonton", "Albuquerque", "El Paso", "Tucson"],
-    zone: "America/Denver"
-  },
-  {
-    abbr: "AKST / AKDT",
-    name: "Alaska Time",
-    offset: "UTC-9:00 / UTC-8:00",
-    country: "United States (Alaska)",
-    cities: ["Anchorage", "Fairbanks", "Juneau"],
-    zone: "America/Anchorage"
-  },
-  {
-    abbr: "HST",
-    name: "Hawaii-Aleutian Time",
-    offset: "UTC-10:00",
-    country: "United States (Hawaii)",
-    cities: ["Honolulu", "Hilo", "Kailua"],
-    zone: "Pacific/Honolulu"
-  },
-  {
-    abbr: "JST",
-    name: "Japan Standard Time",
-    offset: "UTC+9:00",
-    country: "Japan",
-    cities: ["Tokyo", "Osaka", "Yokohama", "Kyoto", "Nagoya", "Sapporo", "Fukuoka", "Kobe"],
-    zone: "Asia/Tokyo"
-  },
-  {
-    abbr: "CST (China)",
-    name: "China Standard Time",
-    offset: "UTC+8:00",
-    country: "China",
-    cities: ["Beijing", "Shanghai", "Shenzhen", "Guangzhou", "Chengdu", "Wuhan", "Hangzhou", "Xi'an", "Tianjin", "Chongqing"],
-    zone: "Asia/Shanghai"
-  },
-  {
-    abbr: "CET / CEST",
-    name: "Central European Time",
-    offset: "UTC+1:00 / UTC+2:00",
-    country: "Germany, France, Italy, Spain, Netherlands & Switzerland",
-    cities: ["Berlin", "Paris", "Rome", "Madrid", "Amsterdam", "Zurich", "Vienna", "Brussels", "Munich", "Milan", "Frankfurt", "Barcelona", "Geneva"],
-    zone: "Europe/Berlin"
-  },
-  {
-    abbr: "AEST / AEDT",
-    name: "Australian Eastern Time",
-    offset: "UTC+10:00 / UTC+11:00",
-    country: "Australia",
-    cities: ["Sydney", "Melbourne", "Brisbane", "Canberra", "Gold Coast", "Hobart"],
-    zone: "Australia/Sydney"
-  },
-  {
-    abbr: "ACST / ACDT",
-    name: "Australian Central Time",
-    offset: "UTC+9:30 / UTC+10:30",
-    country: "Australia",
-    cities: ["Adelaide", "Darwin", "Alice Springs"],
-    zone: "Australia/Adelaide"
-  },
-  {
-    abbr: "AWST",
-    name: "Australian Western Time",
-    offset: "UTC+8:00",
-    country: "Australia",
-    cities: ["Perth", "Fremantle"],
-    zone: "Australia/Perth"
-  },
-  {
-    abbr: "KST",
-    name: "Korea Standard Time",
-    offset: "UTC+9:00",
-    country: "South Korea",
-    cities: ["Seoul", "Busan", "Incheon", "Daegu", "Daejeon"],
-    zone: "Asia/Seoul"
-  },
-  {
-    abbr: "SGT",
-    name: "Singapore Time",
-    offset: "UTC+8:00",
-    country: "Singapore",
-    cities: ["Singapore", "Jurong", "Woodlands", "Tampines"],
-    zone: "Asia/Singapore"
-  },
-  {
-    abbr: "HKT",
-    name: "Hong Kong Time",
-    offset: "UTC+8:00",
-    country: "Hong Kong",
-    cities: ["Hong Kong", "Kowloon", "Shatin", "Tuen Mun"],
-    zone: "Asia/Hong_Kong"
-  },
-  {
-    abbr: "GST / AST",
-    name: "Gulf & Arabian Standard Time",
-    offset: "UTC+4:00 / UTC+3:00",
-    country: "UAE, Saudi Arabia, Qatar & Kuwait",
-    cities: ["Dubai", "Abu Dhabi", "Riyadh", "Jeddah", "Doha", "Kuwait City", "Muscat"],
-    zone: "Asia/Dubai"
-  },
-  {
-    abbr: "BRT",
-    name: "Brasília Time",
-    offset: "UTC-3:00",
-    country: "Brazil",
-    cities: ["São Paulo", "Rio de Janeiro", "Brasília", "Salvador", "Fortaleza", "Belo Horizonte"],
-    zone: "America/Sao_Paulo"
-  },
-  {
-    abbr: "EET / EEST",
-    name: "Eastern European Time",
-    offset: "UTC+2:00 / UTC+3:00",
-    country: "Egypt, Greece, Finland, Ukraine & Romania",
-    cities: ["Cairo", "Athens", "Helsinki", "Kyiv", "Bucharest", "Istanbul"],
-    zone: "Africa/Cairo"
-  },
-  {
-    abbr: "NZST / NZDT",
-    name: "New Zealand Time",
-    offset: "UTC+12:00 / UTC+13:00",
-    country: "New Zealand",
-    cities: ["Auckland", "Wellington", "Christchurch", "Hamilton", "Dunedin"],
-    zone: "Pacific/Auckland"
-  },
-  {
-    abbr: "SAST",
-    name: "South Africa Standard Time",
-    offset: "UTC+2:00",
-    country: "South Africa",
-    cities: ["Johannesburg", "Cape Town", "Durban", "Pretoria"],
-    zone: "Africa/Johannesburg"
-  },
-  {
-    abbr: "ART",
-    name: "Argentina Time",
-    offset: "UTC-3:00",
-    country: "Argentina",
-    cities: ["Buenos Aires", "Córdoba", "Rosario", "Mendoza"],
-    zone: "America/Argentina/Buenos_Aires"
-  },
-  {
-    abbr: "PKT",
-    name: "Pakistan Standard Time",
-    offset: "UTC+5:00",
-    country: "Pakistan",
-    cities: ["Karachi", "Lahore", "Islamabad", "Rawalpindi"],
-    zone: "Asia/Karachi"
-  },
-  {
-    abbr: "BST (Bangladesh)",
-    name: "Bangladesh Standard Time",
-    offset: "UTC+6:00",
-    country: "Bangladesh",
-    cities: ["Dhaka", "Chittagong", "Khulna", "Sylhet"],
-    zone: "Asia/Dhaka"
-  },
-  {
-    abbr: "NPT",
-    name: "Nepal Time",
-    offset: "UTC+5:45",
-    country: "Nepal",
-    cities: ["Kathmandu", "Pokhara", "Lalitpur"],
-    zone: "Asia/Kathmandu"
-  },
-  {
-    abbr: "MSK",
-    name: "Moscow Standard Time",
-    offset: "UTC+3:00",
-    country: "Russia",
-    cities: ["Moscow", "Saint Petersburg", "Kazan", "Nizhny Novgorod", "Sochi", "Rostov-on-Don", "Samara"],
-    zone: "Europe/Moscow"
-  },
-  {
-    abbr: "YEKT",
-    name: "Yekaterinburg Time",
-    offset: "UTC+5:00",
-    country: "Russia",
-    cities: ["Yekaterinburg", "Chelyabinsk", "Ufa", "Tyumen", "Perm"],
-    zone: "Asia/Yekaterinburg"
-  },
-  {
-    abbr: "KRAT",
-    name: "Krasnoyarsk Time",
-    offset: "UTC+7:00",
-    country: "Russia",
-    cities: ["Novosibirsk", "Krasnoyarsk", "Barnaul", "Tomsk"],
-    zone: "Asia/Krasnoyarsk"
-  },
-  {
-    abbr: "VLAT",
-    name: "Vladivostok Time",
-    offset: "UTC+10:00",
-    country: "Russia",
-    cities: ["Vladivostok", "Khabarovsk"],
-    zone: "Asia/Vladivostok"
-  }
+  { abbr: "UTC", name: "Coordinated Universal Time", offset: "UTC+0:00", country: "Global standard · Iceland & West Africa", cities: ["Reykjavik", "Accra", "Dakar", "Abidjan"], zone: "UTC" },
+  { abbr: "GMT / BST", name: "Greenwich Mean Time / British Summer Time", offset: "UTC+0:00 / UTC+1:00", country: "United Kingdom", cities: ["London", "Manchester", "Edinburgh", "Birmingham", "Glasgow", "Belfast"], zone: "Europe/London" },
+  { abbr: "GMT / IST (Ireland)", name: "Irish Standard Time", offset: "UTC+0:00 / UTC+1:00", country: "Ireland", cities: ["Dublin", "Cork", "Galway"], zone: "Europe/Dublin" },
+  { abbr: "WET / WEST", name: "Western European Time", offset: "UTC+0:00 / UTC+1:00", country: "Portugal", cities: ["Lisbon", "Porto"], zone: "Europe/Lisbon" },
+  { abbr: "IST", name: "India Standard Time", offset: "UTC+5:30", country: "India", cities: ["Kolkata", "New Delhi", "Mumbai", "Bengaluru", "Chennai", "Hyderabad", "Ahmedabad", "Pune", "Jaipur", "Surat", "Lucknow", "Chandigarh"], zone: "Asia/Kolkata" },
+  { abbr: "PST / PDT", name: "Pacific Time", offset: "UTC-8:00 / UTC-7:00", country: "United States, Canada & Mexico (Baja)", cities: ["Los Angeles", "San Francisco", "Seattle", "San Jose", "San Diego", "Vancouver", "Tijuana", "Las Vegas", "Portland", "Sacramento"], zone: "America/Los_Angeles" },
+  { abbr: "EST / EDT", name: "Eastern Time", offset: "UTC-5:00 / UTC-4:00", country: "United States & Canada", cities: ["New York", "Toronto", "Washington D.C.", "Boston", "Miami", "Atlanta", "Philadelphia", "Montreal", "Ottawa", "Detroit", "Cleveland", "Baltimore"], zone: "America/New_York" },
+  { abbr: "CST / CDT", name: "Central Time (US & Canada)", offset: "UTC-6:00 / UTC-5:00", country: "United States & Canada", cities: ["Chicago", "Houston", "Dallas", "Austin", "San Antonio", "Winnipeg", "Minneapolis", "New Orleans", "St. Louis"], zone: "America/Chicago" },
+  { abbr: "CST (Mexico)", name: "Central Standard Time (Mexico, no DST)", offset: "UTC-6:00", country: "Mexico", cities: ["Mexico City", "Guadalajara", "Monterrey", "Puebla"], zone: "America/Mexico_City" },
+  { abbr: "MST / MDT", name: "Mountain Time", offset: "UTC-7:00 / UTC-6:00", country: "United States & Canada", cities: ["Denver", "Salt Lake City", "Calgary", "Edmonton", "Albuquerque", "El Paso", "Boise"], zone: "America/Denver" },
+  { abbr: "MST (Arizona)", name: "Mountain Standard Time (no DST)", offset: "UTC-7:00", country: "United States (Arizona)", cities: ["Phoenix", "Tucson", "Mesa", "Scottsdale"], zone: "America/Phoenix" },
+  { abbr: "AST / ADT", name: "Atlantic Time", offset: "UTC-4:00 / UTC-3:00", country: "Canada (Maritimes)", cities: ["Halifax", "Moncton", "Charlottetown"], zone: "America/Halifax" },
+  { abbr: "AKST / AKDT", name: "Alaska Time", offset: "UTC-9:00 / UTC-8:00", country: "United States (Alaska)", cities: ["Anchorage", "Fairbanks", "Juneau"], zone: "America/Anchorage" },
+  { abbr: "HST", name: "Hawaii-Aleutian Standard Time", offset: "UTC-10:00", country: "United States (Hawaii)", cities: ["Honolulu", "Hilo", "Kailua"], zone: "Pacific/Honolulu" },
+  { abbr: "JST", name: "Japan Standard Time", offset: "UTC+9:00", country: "Japan", cities: ["Tokyo", "Osaka", "Yokohama", "Kyoto", "Nagoya", "Sapporo", "Fukuoka", "Kobe"], zone: "Asia/Tokyo" },
+  { abbr: "CST (China)", name: "China Standard Time", offset: "UTC+8:00", country: "China", cities: ["Beijing", "Shanghai", "Shenzhen", "Guangzhou", "Chengdu", "Wuhan", "Hangzhou", "Xi'an", "Tianjin", "Chongqing"], zone: "Asia/Shanghai" },
+  { abbr: "CET / CEST", name: "Central European Time", offset: "UTC+1:00 / UTC+2:00", country: "Germany, France, Italy, Spain, Netherlands & more", cities: ["Berlin", "Paris", "Rome", "Madrid", "Amsterdam", "Zurich", "Vienna", "Brussels", "Munich", "Milan", "Frankfurt", "Barcelona", "Geneva", "Stockholm", "Warsaw", "Prague"], zone: "Europe/Berlin" },
+  { abbr: "EET / EEST", name: "Eastern European Time", offset: "UTC+2:00 / UTC+3:00", country: "Greece, Finland, Ukraine, Romania & the Baltics", cities: ["Athens", "Helsinki", "Kyiv", "Bucharest", "Sofia", "Riga", "Vilnius", "Tallinn"], zone: "Europe/Athens" },
+  { abbr: "EET / EEST (Egypt)", name: "Eastern European Time (Egypt)", offset: "UTC+2:00 / UTC+3:00", country: "Egypt (DST dates differ from Europe)", cities: ["Cairo", "Alexandria", "Giza"], zone: "Africa/Cairo" },
+  { abbr: "TRT", name: "Turkey Time", offset: "UTC+3:00", country: "Turkey", cities: ["Istanbul", "Ankara", "Izmir"], zone: "Europe/Istanbul" },
+  { abbr: "AEST / AEDT", name: "Australian Eastern Time", offset: "UTC+10:00 / UTC+11:00", country: "Australia (NSW, Victoria, ACT, Tasmania)", cities: ["Sydney", "Melbourne", "Canberra", "Hobart"], zone: "Australia/Sydney" },
+  { abbr: "AEST (Queensland)", name: "Australian Eastern Standard Time (no DST)", offset: "UTC+10:00", country: "Australia (Queensland)", cities: ["Brisbane", "Gold Coast", "Cairns"], zone: "Australia/Brisbane" },
+  { abbr: "ACST / ACDT", name: "Australian Central Time", offset: "UTC+9:30 / UTC+10:30", country: "Australia (South Australia)", cities: ["Adelaide"], zone: "Australia/Adelaide" },
+  { abbr: "ACST (NT)", name: "Australian Central Standard Time (no DST)", offset: "UTC+9:30", country: "Australia (Northern Territory)", cities: ["Darwin", "Alice Springs"], zone: "Australia/Darwin" },
+  { abbr: "AWST", name: "Australian Western Time", offset: "UTC+8:00", country: "Australia", cities: ["Perth", "Fremantle"], zone: "Australia/Perth" },
+  { abbr: "KST", name: "Korea Standard Time", offset: "UTC+9:00", country: "South Korea", cities: ["Seoul", "Busan", "Incheon", "Daegu", "Daejeon"], zone: "Asia/Seoul" },
+  { abbr: "SGT", name: "Singapore Time", offset: "UTC+8:00", country: "Singapore", cities: ["Singapore"], zone: "Asia/Singapore" },
+  { abbr: "HKT", name: "Hong Kong Time", offset: "UTC+8:00", country: "Hong Kong", cities: ["Hong Kong", "Kowloon"], zone: "Asia/Hong_Kong" },
+  { abbr: "GST", name: "Gulf Standard Time", offset: "UTC+4:00", country: "UAE & Oman", cities: ["Dubai", "Abu Dhabi", "Sharjah", "Muscat"], zone: "Asia/Dubai" },
+  { abbr: "AST (Arabia)", name: "Arabia Standard Time", offset: "UTC+3:00", country: "Saudi Arabia, Qatar, Kuwait, Bahrain & Iraq", cities: ["Riyadh", "Jeddah", "Mecca", "Doha", "Kuwait City", "Manama", "Baghdad"], zone: "Asia/Riyadh" },
+  { abbr: "BRT", name: "Brasília Time", offset: "UTC-3:00", country: "Brazil", cities: ["São Paulo", "Rio de Janeiro", "Brasília", "Salvador", "Fortaleza", "Belo Horizonte"], zone: "America/Sao_Paulo" },
+  { abbr: "NZST / NZDT", name: "New Zealand Time", offset: "UTC+12:00 / UTC+13:00", country: "New Zealand", cities: ["Auckland", "Wellington", "Christchurch", "Hamilton", "Dunedin"], zone: "Pacific/Auckland" },
+  { abbr: "SAST", name: "South Africa Standard Time", offset: "UTC+2:00", country: "South Africa", cities: ["Johannesburg", "Cape Town", "Durban", "Pretoria"], zone: "Africa/Johannesburg" },
+  { abbr: "ART", name: "Argentina Time", offset: "UTC-3:00", country: "Argentina", cities: ["Buenos Aires", "Córdoba", "Rosario", "Mendoza"], zone: "America/Argentina/Buenos_Aires" },
+  { abbr: "PKT", name: "Pakistan Standard Time", offset: "UTC+5:00", country: "Pakistan", cities: ["Karachi", "Lahore", "Islamabad", "Rawalpindi"], zone: "Asia/Karachi" },
+  { abbr: "BST (Bangladesh)", name: "Bangladesh Standard Time", offset: "UTC+6:00", country: "Bangladesh", cities: ["Dhaka", "Chittagong", "Khulna", "Sylhet"], zone: "Asia/Dhaka" },
+  { abbr: "NPT", name: "Nepal Time", offset: "UTC+5:45", country: "Nepal", cities: ["Kathmandu", "Pokhara", "Lalitpur"], zone: "Asia/Kathmandu" },
+  { abbr: "MSK", name: "Moscow Standard Time", offset: "UTC+3:00", country: "Russia", cities: ["Moscow", "Saint Petersburg", "Kazan", "Nizhny Novgorod", "Sochi", "Rostov-on-Don"], zone: "Europe/Moscow" },
+  { abbr: "YEKT", name: "Yekaterinburg Time", offset: "UTC+5:00", country: "Russia", cities: ["Yekaterinburg", "Chelyabinsk", "Ufa", "Tyumen", "Perm"], zone: "Asia/Yekaterinburg" },
+  { abbr: "KRAT", name: "Krasnoyarsk Time", offset: "UTC+7:00", country: "Russia", cities: ["Novosibirsk", "Krasnoyarsk", "Barnaul", "Tomsk"], zone: "Asia/Krasnoyarsk" },
+  { abbr: "VLAT", name: "Vladivostok Time", offset: "UTC+10:00", country: "Russia", cities: ["Vladivostok", "Khabarovsk"], zone: "Asia/Vladivostok" }
 ];
 
 const THEMES = [
-  { group: "Dark", slug: "", name: "Slate (Default)", swatch: ["#0f0f1a","#1a1a2e","#6366f1"] },
-  { group: "Dark", slug: "theme-forest-eclipse", name: "Forest Eclipse", swatch: ["#061a16","#0a241d","#4fd6a8"] },
-  { group: "Light", slug: "", name: "Cloud (Default)", swatch: ["#f0f4f8","#e2e8f0","#4f46e5"] },
-  { group: "Light", slug: "theme-mint-glass", name: "Mint Glass", swatch: ["#eaf7f3","#f4faf7","#0f8a72"] }
+  { group: "Dark", slug: "", name: "Slate", swatch: ["#0f0f1a", "#1a1a2e", "#6366f1"] },
+  { group: "Dark", slug: "theme-forest-eclipse", name: "Forest Eclipse", swatch: ["#061a16", "#0a241d", "#34c796"] },
+  { group: "Light", slug: "", name: "Cloud", swatch: ["#f0f4f8", "#e2e8f0", "#4f46e5"] },
+  { group: "Light", slug: "theme-mint-glass", name: "Mint Glass", swatch: ["#eaf7f3", "#f4faf7", "#0f7a65"] }
 ];
 
+// Friendly card/search labels.
+const KNOWN_LABELS = {
+  "UTC": "UTC – Universal Time",
+  "Etc/GMT": "GMT – Greenwich Mean Time",
+  "America/New_York": "New York, USA",
+  "America/Los_Angeles": "Los Angeles, USA",
+  "America/Chicago": "Chicago, USA",
+  "America/Denver": "Denver, USA",
+  "America/Phoenix": "Phoenix, USA",
+  "America/Toronto": "Toronto, Canada",
+  "America/Vancouver": "Vancouver, Canada",
+  "America/Halifax": "Halifax, Canada",
+  "America/Anchorage": "Anchorage, Alaska",
+  "America/Mexico_City": "Mexico City, Mexico",
+  "America/Sao_Paulo": "São Paulo, Brazil",
+  "America/Argentina/Buenos_Aires": "Buenos Aires, Argentina",
+  "America/Bogota": "Bogotá, Colombia",
+  "America/Lima": "Lima, Peru",
+  "America/Santiago": "Santiago, Chile",
+  "Europe/London": "London, UK",
+  "Europe/Dublin": "Dublin, Ireland",
+  "Europe/Lisbon": "Lisbon, Portugal",
+  "Europe/Paris": "Paris, France",
+  "Europe/Berlin": "Berlin, Germany",
+  "Europe/Madrid": "Madrid, Spain",
+  "Europe/Rome": "Rome, Italy",
+  "Europe/Amsterdam": "Amsterdam, Netherlands",
+  "Europe/Zurich": "Zurich, Switzerland",
+  "Europe/Stockholm": "Stockholm, Sweden",
+  "Europe/Athens": "Athens, Greece",
+  "Europe/Istanbul": "Istanbul, Turkey",
+  "Europe/Moscow": "Moscow, Russia",
+  "Africa/Cairo": "Cairo, Egypt",
+  "Africa/Johannesburg": "Johannesburg, South Africa",
+  "Africa/Lagos": "Lagos, Nigeria",
+  "Africa/Nairobi": "Nairobi, Kenya",
+  "Asia/Dubai": "Dubai, UAE",
+  "Asia/Riyadh": "Riyadh, Saudi Arabia",
+  "Asia/Qatar": "Doha, Qatar",
+  "Asia/Kuwait": "Kuwait City, Kuwait",
+  "Asia/Karachi": "Karachi, Pakistan",
+  "Asia/Kolkata": "Kolkata, India",
+  "Asia/Kathmandu": "Kathmandu, Nepal",
+  "Asia/Dhaka": "Dhaka, Bangladesh",
+  "Asia/Bangkok": "Bangkok, Thailand",
+  "Asia/Jakarta": "Jakarta, Indonesia",
+  "Asia/Singapore": "Singapore",
+  "Asia/Hong_Kong": "Hong Kong",
+  "Asia/Shanghai": "Shanghai, China",
+  "Asia/Manila": "Manila, Philippines",
+  "Asia/Seoul": "Seoul, South Korea",
+  "Asia/Tokyo": "Tokyo, Japan",
+  "Australia/Perth": "Perth, Australia",
+  "Australia/Adelaide": "Adelaide, Australia",
+  "Australia/Darwin": "Darwin, Australia",
+  "Australia/Brisbane": "Brisbane, Australia",
+  "Australia/Sydney": "Sydney, Australia",
+  "Australia/Melbourne": "Melbourne, Australia",
+  "Pacific/Auckland": "Auckland, New Zealand",
+  "Pacific/Honolulu": "Honolulu, Hawaii"
+};
+
+// Default clocks, in order. Your local zone is added first at runtime.
 const DEFAULT_CLOCKS = [
   { zone: "UTC", label: "UTC – Universal Time" },
   { zone: "Etc/GMT", label: "GMT – Greenwich Mean Time" },
-  { zone: "America/New_York", label: "New York, Eastern Time" },
-  { zone: "America/Los_Angeles", label: "Los Angeles, Pacific Time" },
-  { zone: "America/Chicago", label: "Chicago, Central Time" },
-  { zone: "America/Denver", label: "Denver, Mountain Time" },
-  { zone: "America/Toronto", label: "Toronto, Canada" },
-  { zone: "America/Halifax", label: "Halifax, Atlantic Time" },
-  { zone: "America/Anchorage", label: "Anchorage, Alaska Time" },
-  { zone: "America/Sao_Paulo", label: "São Paulo, Brazil" },
+  { zone: "America/New_York", label: "New York, USA" },
   { zone: "Europe/London", label: "London, UK" },
-  { zone: "Europe/Paris", label: "Paris, France" },
-  { zone: "Europe/Berlin", label: "Berlin, Germany" },
-  { zone: "Europe/Amsterdam", label: "Amsterdam, Netherlands" },
-  { zone: "Europe/Zurich", label: "Zurich, Switzerland" },
-  { zone: "Europe/Moscow", label: "Moscow, Russia" },
-  { zone: "Asia/Dubai", label: "Dubai, UAE" },
-  { zone: "Asia/Kolkata", label: "Kolkata, India" },
-  { zone: "Asia/Shanghai", label: "Shanghai, China" },
   { zone: "Asia/Tokyo", label: "Tokyo, Japan" },
-  { zone: "Asia/Seoul", label: "Seoul, South Korea" },
-  { zone: "Asia/Singapore", label: "Singapore" },
-  { zone: "Asia/Hong_Kong", label: "Hong Kong" },
-  { zone: "Australia/Sydney", label: "Sydney, Australia" },
-  { zone: "Australia/Adelaide", label: "Adelaide, Australian Central Time" },
-  { zone: "Australia/Perth", label: "Perth, Australian Western Time" },
-  { zone: "Pacific/Auckland", label: "Auckland, New Zealand" },
-  { zone: "Africa/Cairo", label: "Cairo, Egypt" },
-  { zone: "Africa/Johannesburg", label: "Johannesburg, South Africa" },
-  { zone: "Pacific/Honolulu", label: "Honolulu, Hawaii" },
-  { zone: "America/Argentina/Buenos_Aires", label: "Buenos Aires, Argentina" },
-  { zone: "Asia/Karachi", label: "Karachi, Pakistan" },
-  { zone: "Asia/Dhaka", label: "Dhaka, Bangladesh" },
-  { zone: "Asia/Kathmandu", label: "Kathmandu, Nepal" }
+  { zone: "Asia/Shanghai", label: "Beijing, China" },
+  { zone: "Europe/Berlin", label: "Berlin, Germany" }
 ];
 
+// Extra search keywords. Guide cities and abbreviations are added automatically.
 const ZONE_ALIASES = {
-  "Asia/Kolkata": ["kolkata","calcutta","india","ist","indian standard time","new delhi","delhi","mumbai","bengaluru","bangalore","chennai","hyderabad","ahmedabad","pune","jaipur","surat","lucknow","chandigarh"],
-  "Asia/Calcutta": ["kolkata","calcutta","india","ist","indian standard time","new delhi","delhi","mumbai","bengaluru","bangalore","chennai","hyderabad","ahmedabad","pune","jaipur","surat","lucknow","chandigarh"],
-  "Etc/UTC": ["utc","gmt","zulu","z","universal","greenwich"],
-  "UTC": ["utc","gmt","zulu","z","universal","greenwich"],
-  "America/New_York": ["new york","nyc","eastern","eastern time","est","edt","new york city","washington d.c.","washington","boston","miami","atlanta","philadelphia","montreal","ottawa","detroit","cleveland","baltimore"],
-  "America/Los_Angeles": ["los angeles","la","pacific","pacific time","pst","pdt","california","san francisco","seattle","san jose","san diego","vancouver","tijuana","las vegas","portland","sacramento"],
-  "America/Chicago": ["chicago","central","central time","cst","cdt","texas","houston","dallas","austin","san antonio","mexico city","winnipeg","minneapolis","new orleans","st. louis"],
-  "America/Denver": ["denver","mountain","mountain time","mst","mdt","colorado","salt lake city","calgary","edmonton","albuquerque","el paso","tucson"],
-  "America/Halifax": ["halifax","atlantic","atlantic time","ast","adt","nova scotia"],
-  "America/Phoenix": ["phoenix","arizona","mst no dst"],
-  "America/Anchorage": ["anchorage","alaska","alaska time","akst","akdt","fairbanks","juneau"],
-  "Pacific/Honolulu": ["honolulu","hawaii","hst","hawaii time","hilo","kailua"],
-  "Europe/London": ["london","uk","united kingdom","england","bst","british","great britain","greenwich","reykjavik","dublin","lisbon"],
-  "Europe/Paris": ["paris","france","cet","cest","marseille","lyon"],
-  "Europe/Berlin": ["berlin","germany","deutschland","cet","cest","munich","frankfurt"],
-  "Europe/Moscow": ["moscow","russia","msk"],
-  "Asia/Dubai": ["dubai","uae","united arab emirates","gst","ast","abu dhabi","riyadh","jeddah","doha","kuwait city","muscat"],
-  "Asia/Shanghai": ["shanghai","china","beijing","cst china","cst","chinese","shenzhen","guangzhou","chengdu","wuhan","hangzhou","xi'an","tianjin","chongqing"],
-  "Asia/Tokyo": ["tokyo","japan","jst","osaka","yokohama","kyoto","nagoya","sapporo","fukuoka","kobe"],
-  "Asia/Singapore": ["singapore","sgt","jurong","woodlands","tampines"],
-  "Asia/Hong_Kong": ["hong kong","hkt","kowloon","shatin","tuen mun"],
-  "Asia/Seoul": ["seoul","korea","kst","south korea","busan","incheon","daegu","daejeon"],
-  "Australia/Sydney": ["sydney","australia","aest","aedt","melbourne","brisbane","canberra","gold coast","hobart"],
-  "Australia/Adelaide": ["adelaide","australian central time","acst","acdt","darwin","alice springs"],
-  "Australia/Perth": ["perth","australian western time","awst","fremantle"],
-  "Pacific/Auckland": ["auckland","new zealand","nzst","nzdt","wellington","christchurch","hamilton","dunedin"],
-  "Africa/Cairo": ["cairo","egypt","eet","eest","athens","helsinki","kyiv","bucharest","istanbul"],
-  "Africa/Johannesburg": ["johannesburg","south africa","sa","sast","cape town","durban","pretoria"],
-  "America/Mexico_City": ["mexico city","mexico"],
-  "America/Toronto": ["toronto","canada","ontario"],
-  "America/Vancouver": ["vancouver","british columbia","bc"],
-  "Asia/Bangkok": ["bangkok","thailand","ict"],
-  "Asia/Jakarta": ["jakarta","indonesia","wib"],
-  "Asia/Karachi": ["karachi","pakistan","pkt","lahore","islamabad","rawalpindi"],
-  "Asia/Manila": ["manila","philippines","pht"],
-  "Asia/Kathmandu": ["kathmandu","nepal","npt","pokhara","lalitpur"],
-  "Asia/Yangon": ["yangon","myanmar","burma","rangoon"],
-  "Asia/Tehran": ["tehran","iran","irst"],
-  "Asia/Baghdad": ["baghdad","iraq"],
-  "Asia/Kuwait": ["kuwait"],
-  "Asia/Riyadh": ["riyadh","saudi arabia","ksa"],
-  "Asia/Dhaka": ["dhaka","bangladesh","bst bangladesh","bst","chittagong","khulna","sylhet"],
+  "Asia/Kolkata": ["calcutta", "india", "indian standard time", "delhi", "bangalore"],
+  "UTC": ["utc", "gmt", "zulu", "z", "universal", "coordinated universal time"],
+  "America/New_York": ["nyc", "new york city", "eastern", "eastern time", "washington", "usa"],
+  "America/Los_Angeles": ["la", "pacific", "pacific time", "california"],
+  "America/Chicago": ["central", "central time", "texas"],
+  "America/Denver": ["mountain", "mountain time", "colorado"],
+  "America/Phoenix": ["arizona"],
+  "America/Halifax": ["atlantic", "atlantic time", "nova scotia"],
+  "America/Anchorage": ["alaska", "alaska time"],
+  "Pacific/Honolulu": ["hawaii", "hawaii time"],
+  "Europe/London": ["uk", "united kingdom", "england", "britain", "great britain", "british", "greenwich", "scotland", "wales"],
+  "Europe/Dublin": ["ireland"],
+  "Europe/Lisbon": ["portugal"],
+  "Atlantic/Reykjavik": ["reykjavik", "iceland"],
+  "Europe/Paris": ["france", "marseille", "lyon"],
+  "Europe/Berlin": ["germany", "deutschland", "hamburg", "cologne"],
+  "Europe/Moscow": ["russia", "moscow time"],
+  "Asia/Dubai": ["uae", "united arab emirates", "gulf"],
+  "Asia/Muscat": ["oman"],
+  "Asia/Riyadh": ["saudi arabia", "ksa", "saudi", "medina", "arabia"],
+  "Asia/Qatar": ["doha", "qatar"],
+  "Asia/Kuwait": ["kuwait", "kuwait city"],
+  "Asia/Bahrain": ["bahrain", "manama"],
+  "Asia/Baghdad": ["iraq"],
+  "Asia/Shanghai": ["china", "chinese", "prc"],
+  "Asia/Tokyo": ["japan"],
+  "Asia/Singapore": ["sg"],
+  "Asia/Seoul": ["korea", "south korea"],
+  "Australia/Sydney": ["australia", "new south wales", "nsw"],
+  "Australia/Melbourne": ["victoria"],
+  "Australia/Brisbane": ["queensland"],
+  "Australia/Adelaide": ["south australia"],
+  "Australia/Darwin": ["northern territory"],
+  "Australia/Perth": ["western australia"],
+  "Pacific/Auckland": ["new zealand", "nz"],
+  "Africa/Cairo": ["egypt"],
+  "Europe/Athens": ["greece"],
+  "Europe/Helsinki": ["finland"],
+  "Europe/Kyiv": ["kyiv", "kiev", "ukraine"],
+  "Europe/Bucharest": ["romania"],
+  "Africa/Johannesburg": ["south africa", "sa"],
+  "America/Mexico_City": ["mexico"],
+  "America/Toronto": ["canada", "ontario"],
+  "America/Vancouver": ["british columbia", "bc"],
+  "Asia/Bangkok": ["thailand", "ict"],
+  "Asia/Jakarta": ["indonesia", "wib"],
+  "Asia/Karachi": ["pakistan"],
+  "Asia/Manila": ["philippines", "pht"],
+  "Asia/Kathmandu": ["nepal"],
+  "Asia/Yangon": ["myanmar", "burma", "rangoon"],
+  "Asia/Tehran": ["iran", "irst"],
+  "Asia/Jerusalem": ["israel", "tel aviv", "jerusalem"],
+  "Asia/Dhaka": ["bangladesh"],
+  "Asia/Taipei": ["taiwan"],
+  "Asia/Ho_Chi_Minh": ["vietnam", "saigon", "ho chi minh city", "hanoi"],
+  "Asia/Kuala_Lumpur": ["malaysia"],
   "Pacific/Fiji": ["fiji"],
-  "Pacific/Tahiti": ["tahiti","french polynesia"],
-  "Pacific/Guam": ["guam","chamorro"],
-  "Pacific/Samoa": ["samoa"],
-  "Pacific/Tongatapu": ["tonga"],
-  "Atlantic/Azores": ["azores"],
-  "Atlantic/Cape_Verde": ["cape verde"],
-  "America/Argentina/Buenos_Aires": ["buenos aires","argentina","art","córdoba","rosario","mendoza"],
-  "America/Santiago": ["santiago","chile"],
-  "America/Lima": ["lima","peru"],
-  "America/Bogota": ["bogota","colombia"],
-  "Europe/Rome": ["rome","italy"],
-  "Europe/Madrid": ["madrid","spain"],
-  "Europe/Amsterdam": ["amsterdam","netherlands","holland"],
-  "Europe/Stockholm": ["stockholm","sweden"],
-  "Europe/Zurich": ["zurich","switzerland"],
-  "Europe/Istanbul": ["istanbul","turkey"],
-  "Europe/Athens": ["athens","greece"],
-  "Africa/Lagos": ["lagos","nigeria"],
-  "Africa/Nairobi": ["nairobi","kenya"],
-  "Africa/Casablanca": ["casablanca","morocco"],
-  "Pacific/Easter": ["easter island","rapa nui"],
-  "America/St_Johns": ["st johns","newfoundland","nst","ndt"]
+  "Pacific/Tahiti": ["tahiti", "french polynesia"],
+  "Pacific/Guam": ["guam"],
+  "Pacific/Easter": ["easter island", "rapa nui"],
+  "America/Argentina/Buenos_Aires": ["argentina"],
+  "America/Santiago": ["chile"],
+  "America/Lima": ["peru"],
+  "America/Bogota": ["colombia"],
+  "Europe/Rome": ["italy"],
+  "Europe/Madrid": ["spain"],
+  "Europe/Amsterdam": ["netherlands", "holland"],
+  "Europe/Stockholm": ["sweden"],
+  "Europe/Zurich": ["switzerland"],
+  "Europe/Istanbul": ["turkey", "türkiye"],
+  "Africa/Lagos": ["nigeria", "wat"],
+  "Africa/Nairobi": ["kenya", "eat"],
+  "Africa/Casablanca": ["morocco"],
+  "America/St_Johns": ["st johns", "newfoundland", "nst", "ndt"]
 };
 
+// Primary meaning of each abbreviation (used when typed directly).
+const ABBR_MAP = {
+  "IST": "Asia/Kolkata", "JST": "Asia/Tokyo",
+  "PST": "America/Los_Angeles", "PDT": "America/Los_Angeles", "PT": "America/Los_Angeles",
+  "EST": "America/New_York", "EDT": "America/New_York", "ET": "America/New_York",
+  "CST": "America/Chicago", "CDT": "America/Chicago", "CT": "America/Chicago",
+  "MST": "America/Denver", "MDT": "America/Denver", "MT": "America/Denver",
+  "AST": "America/Halifax", "ADT": "America/Halifax",
+  "AKST": "America/Anchorage", "AKDT": "America/Anchorage", "HST": "Pacific/Honolulu",
+  "GMT": "Europe/London", "BST": "Europe/London", "WET": "Europe/Lisbon", "WEST": "Europe/Lisbon",
+  "CET": "Europe/Berlin", "CEST": "Europe/Berlin", "EET": "Europe/Athens", "EEST": "Europe/Athens",
+  "TRT": "Europe/Istanbul", "MSK": "Europe/Moscow",
+  "AEST": "Australia/Sydney", "AEDT": "Australia/Sydney", "ACST": "Australia/Adelaide", "ACDT": "Australia/Adelaide",
+  "AWST": "Australia/Perth", "KST": "Asia/Seoul", "SGT": "Asia/Singapore", "HKT": "Asia/Hong_Kong",
+  "GST": "Asia/Dubai", "BRT": "America/Sao_Paulo", "NZST": "Pacific/Auckland", "NZDT": "Pacific/Auckland",
+  "SAST": "Africa/Johannesburg", "ART": "America/Argentina/Buenos_Aires", "PKT": "Asia/Karachi",
+  "NPT": "Asia/Kathmandu", "UTC": "UTC", "Z": "UTC", "ZULU": "UTC",
+  "CST CHINA": "Asia/Shanghai", "BST BANGLADESH": "Asia/Dhaka", "AST ARABIA": "Asia/Riyadh",
+  "SAMT": "Europe/Samara", "YEKT": "Asia/Yekaterinburg", "OMST": "Asia/Omsk", "KRAT": "Asia/Krasnoyarsk",
+  "IRKT": "Asia/Irkutsk", "YAKT": "Asia/Yakutsk", "VLAT": "Asia/Vladivostok", "MAGT": "Asia/Magadan",
+  "PETT": "Asia/Kamchatka", "ICT": "Asia/Bangkok", "WIB": "Asia/Jakarta", "PHT": "Asia/Manila",
+  "WAT": "Africa/Lagos", "EAT": "Africa/Nairobi", "IRST": "Asia/Tehran"
+};
+
+const AMBIGUOUS_ABBRS = {
+  "CST": "“CST” read as US Central Time. For China, type “CST China”; for Mexico, type “Mexico City”.",
+  "BST": "“BST” read as British Summer Time. For Bangladesh, type “Dhaka”.",
+  "AST": "“AST” read as Atlantic Time (Canada). For Arabia Standard Time, type “Riyadh”.",
+  "IST": "“IST” read as India Standard Time. For Israel or Ireland, type “Jerusalem” or “Dublin”.",
+  "GST": "“GST” read as Gulf Standard Time (Dubai).",
+  "GMT": "“GMT” read as UK time (GMT in winter, BST in summer). For fixed GMT, type “UTC”."
+};
+
+// Abbreviation badges when Intl only returns "GMT+x". [standard, daylight] pairs are DST-aware.
+const KNOWN_ABBR = {
+  "Asia/Kolkata": "IST", "Asia/Tokyo": "JST", "Asia/Seoul": "KST", "Asia/Singapore": "SGT", "Asia/Hong_Kong": "HKT",
+  "Asia/Shanghai": "CST", "Asia/Taipei": "CST", "Asia/Dubai": "GST", "Asia/Muscat": "GST",
+  "Asia/Riyadh": "AST", "Asia/Qatar": "AST", "Asia/Kuwait": "AST", "Asia/Bahrain": "AST", "Asia/Baghdad": "AST",
+  "Asia/Karachi": "PKT", "Asia/Dhaka": "BST", "Asia/Kathmandu": "NPT", "Asia/Bangkok": "ICT", "Asia/Ho_Chi_Minh": "ICT",
+  "Asia/Jakarta": "WIB", "Asia/Manila": "PHT", "Asia/Tehran": "IRST", "Asia/Jerusalem": ["IST", "IDT"],
+  "Asia/Yekaterinburg": "YEKT", "Asia/Krasnoyarsk": "KRAT", "Asia/Vladivostok": "VLAT",
+  "Europe/London": ["GMT", "BST"], "Europe/Dublin": ["GMT", "IST"], "Europe/Lisbon": ["WET", "WEST"],
+  "Europe/Berlin": ["CET", "CEST"], "Europe/Paris": ["CET", "CEST"], "Europe/Amsterdam": ["CET", "CEST"],
+  "Europe/Zurich": ["CET", "CEST"], "Europe/Rome": ["CET", "CEST"], "Europe/Madrid": ["CET", "CEST"],
+  "Europe/Stockholm": ["CET", "CEST"], "Europe/Vienna": ["CET", "CEST"], "Europe/Brussels": ["CET", "CEST"],
+  "Europe/Prague": ["CET", "CEST"], "Europe/Warsaw": ["CET", "CEST"],
+  "Europe/Athens": ["EET", "EEST"], "Europe/Helsinki": ["EET", "EEST"], "Europe/Kyiv": ["EET", "EEST"],
+  "Europe/Bucharest": ["EET", "EEST"], "Africa/Cairo": ["EET", "EEST"],
+  "Europe/Istanbul": "TRT", "Europe/Moscow": "MSK",
+  "Australia/Sydney": ["AEST", "AEDT"], "Australia/Melbourne": ["AEST", "AEDT"], "Australia/Brisbane": "AEST",
+  "Australia/Adelaide": ["ACST", "ACDT"], "Australia/Darwin": "ACST", "Australia/Perth": "AWST",
+  "Pacific/Auckland": ["NZST", "NZDT"], "Africa/Johannesburg": "SAST", "Africa/Lagos": "WAT", "Africa/Nairobi": "EAT",
+  "America/Sao_Paulo": "BRT", "America/Argentina/Buenos_Aires": "ART", "America/Bogota": "COT", "America/Lima": "PET"
+};
+
+// Zones with more than one IANA name, in order of preference.
+const ZONE_EQUIV = [
+  ["Asia/Kolkata", "Asia/Calcutta"],
+  ["UTC", "Etc/UTC"],
+  ["Europe/Kyiv", "Europe/Kiev"],
+  ["Asia/Ho_Chi_Minh", "Asia/Saigon"],
+  ["Asia/Kathmandu", "Asia/Katmandu"],
+  ["Asia/Yangon", "Asia/Rangoon"],
+  ["America/Argentina/Buenos_Aires", "America/Buenos_Aires"]
+];
+
+const STORE = {
+  clocks: "zonetimes-clocks",
+  legacyClocks: "zonetimes-user-clocks",
+  sort: "zonetimes-sort",
+  converterOpen: "zonetimes-converter-open",
+  mode: "zonetimes-theme-mode",
+  lightTheme: "zonetimes-light-theme",
+  darkTheme: "zonetimes-dark-theme"
+};
+
+/* =====================================================================
+   SMALL HELPERS
+   ===================================================================== */
+
+const $ = (id) => document.getElementById(id);
+const pad2 = (n) => String(n).padStart(2, "0");
+
+const store = {
+  get(key) { try { return localStorage.getItem(key); } catch (e) { return null; } },
+  set(key, val) { try { localStorage.setItem(key, val); } catch (e) {} },
+  getJSON(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+};
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function icon(name, extraClass) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("class", "icon" + (extraClass ? " " + extraClass : ""));
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(ns, "use");
+  use.setAttribute("href", "#i-" + name);
+  svg.appendChild(use);
+  return svg;
+}
+
+function highlightCard(card) {
+  if (!card) return;
+  card.classList.remove("highlight");
+  void card.offsetWidth;
+  card.classList.add("highlight");
+  card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  clearTimeout(card._hl);
+  card._hl = setTimeout(() => card.classList.remove("highlight"), 1600);
+}
+
+/* =====================================================================
+   TIMEZONE CORE (all results cached: Intl objects are expensive)
+   ===================================================================== */
+
+const supportCache = new Map();
 function zoneSupported(zone) {
-  try {
-    Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric" }).format(new Date());
-    return true;
-  } catch (e) {
-    return false;
+  if (!zone || typeof zone !== "string") return false;
+  let ok = supportCache.get(zone);
+  if (ok === undefined) {
+    try { new Intl.DateTimeFormat("en-US", { timeZone: zone }); ok = true; } catch (e) { ok = false; }
+    supportCache.set(zone, ok);
   }
+  return ok;
 }
 
+const equivByZone = new Map();
+ZONE_EQUIV.forEach((group) => group.forEach((z) => equivByZone.set(z, group)));
+const resolveCache = new Map();
 function resolveZone(zone) {
-  if (zone === "Asia/Calcutta") return zoneSupported("Asia/Kolkata") ? "Asia/Kolkata" : "Asia/Calcutta";
-  if (zone === "Asia/Kolkata") return zoneSupported("Asia/Kolkata") ? "Asia/Kolkata" : "Asia/Calcutta";
-  if (zone === "Etc/UTC") return zoneSupported("UTC") ? "UTC" : "Etc/UTC";
-  if (zone === "UTC") return zoneSupported("UTC") ? "UTC" : "Etc/UTC";
-  if (zone === "Etc/GMT") return zoneSupported("Etc/GMT") ? "Etc/GMT" : (zoneSupported("GMT") ? "GMT" : "UTC");
-  if (zone === "GMT") return zoneSupported("GMT") ? "GMT" : (zoneSupported("Etc/GMT") ? "Etc/GMT" : "UTC");
-  return zone;
+  if (!zone) return "";
+  let r = resolveCache.get(zone);
+  if (r === undefined) {
+    const group = equivByZone.get(zone);
+    r = group ? (group.find(zoneSupported) || zone) : zone;
+    resolveCache.set(zone, r);
+  }
+  return r;
 }
 
-function getAvailableTimezones() {
-  if (typeof Intl !== "undefined" && Intl.supportedValuesOf) {
-    try {
-      return Intl.supportedValuesOf("timeZone");
-    } catch (e) {}
-  }
-  var fallback = [];
-  for (var i = 0; i < DEFAULT_CLOCKS.length; i++) {
-    var z = resolveZone(DEFAULT_CLOCKS[i].zone);
-    if (fallback.indexOf(z) === -1) fallback.push(z);
-  }
-  return fallback;
-}
-
-function buildSearchTerms(zone) {
-  var terms = [];
-  var parts = zone.split("/");
-  for (var i = 0; i < parts.length; i++) {
-    var part = parts[i];
-    part = part.replace(/_/g, " ").toLowerCase().trim();
-    var subParts = part.split(" ");
-    for (var j = 0; j < subParts.length; j++) {
-      var t = subParts[j].trim();
-      if (t.length > 0) terms.push(t);
-    }
-  }
-  if (parts.length >= 2 && parts[0] === "Pacific" && parts[1] === "Easter") {
-    terms = ["easter island"];
-  }
-  if (ZONE_ALIASES[zone]) {
-    for (var k = 0; k < ZONE_ALIASES[zone].length; k++) {
-      var alias = ZONE_ALIASES[zone][k].toLowerCase().trim();
-      if (terms.indexOf(alias) === -1) terms.push(alias);
-    }
-  }
-  return terms;
-}
-
-function getZoneLabel(zone) {
-  var resolved = resolveZone(zone);
-  for (var r = 0; r < TZ_REFERENCE.length; r++) {
-    var ref = TZ_REFERENCE[r];
-    if (ref.zone && resolveZone(ref.zone) === resolved) {
-      return ref.abbr + " – " + ref.name;
-    }
-  }
-  for (var i = 0; i < DEFAULT_CLOCKS.length; i++) {
-    if (DEFAULT_CLOCKS[i].zone === zone || DEFAULT_CLOCKS[i].zone === resolved) {
-      return DEFAULT_CLOCKS[i].label;
-    }
-    if (resolveZone(DEFAULT_CLOCKS[i].zone) === resolved) {
-      return DEFAULT_CLOCKS[i].label;
-    }
-  }
-  var parts = zone.split("/");
-  var city = parts[parts.length - 1].replace(/_/g, " ");
-  return city;
-}
-
-function getDisplayLabelForInput(inputEl, zone) {
-  var val = (inputEl ? inputEl.value : "").trim();
-  var resolved = resolveZone(zone);
-  var refEntry = null;
-
-  for (var i = 0; i < TZ_REFERENCE.length; i++) {
-    if (TZ_REFERENCE[i].zone && resolveZone(TZ_REFERENCE[i].zone) === resolved) {
-      refEntry = TZ_REFERENCE[i];
-      break;
-    }
-  }
-
-  if (refEntry) {
-    return refEntry.abbr + " (" + refEntry.name + ")";
-  }
-  return val || getZoneLabel(zone);
-}
-
-var tzFamilyBoost = function(zone) {
-  var lower = zone.toLowerCase();
-  var aliases = ZONE_ALIASES[zone] || [];
-  for (var i = 0; i < aliases.length; i++) {
-    var a = aliases[i];;
-    if (a === "eastern" || a === "eastern time" || a === "est" || a === "edt") return 30;
-    if (a === "pacific" || a === "pacific time" || a === "pst" || a === "pdt") return 30;
-    if (a === "central" || a === "central time" || a === "cst" || a === "cdt") return 30;
-    if (a === "mountain" || a === "mountain time" || a === "mst" || a === "mdt") return 30;
-    if (a === "atlantic" || a === "atlantic time" || a === "ast" || a === "adt") return 30;
-  }
-  return 0;
+const FMT_OPTS = {
+  time: { hour: "numeric", minute: "2-digit", hour12: true },
+  timeSec: { hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true },
+  date: { weekday: "long", year: "numeric", month: "long", day: "numeric" },
+  dateShort: { weekday: "short", month: "short", day: "numeric" },
+  abbr: { timeZoneName: "short" },
+  parts: { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" }
 };
-
-function hideDropdown(el) {
-  if (!el) return;
-  el.innerHTML = "";
-  el.classList.add("hidden");
+const fmtCache = new Map();
+function fmt(zone, kind) {
+  const key = zone + "|" + kind;
+  let f = fmtCache.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", Object.assign({ timeZone: zone }, FMT_OPTS[kind]));
+    fmtCache.set(key, f);
+  }
+  return f;
 }
 
-function showEl(el) {
-  if (!el) return;
-  el.classList.remove("hidden");
+function partsToObject(parts) {
+  const o = {};
+  for (const p of parts) if (p.type !== "literal") o[p.type] = p.value;
+  return o;
 }
 
-function hideEl(el) {
-  if (!el) return;
-  el.classList.add("hidden");
+/** Wall-clock fields of `date` in `zone`. */
+function getZoneParts(date, zone) {
+  const o = partsToObject(fmt(zone, "parts").formatToParts(date));
+  const hour = +o.hour === 24 ? 0 : +o.hour;
+  return { year: +o.year, month: +o.month, day: +o.day, hour, minute: +o.minute, second: +o.second };
 }
 
-function renderDropdown(resultsEl, results, onSelect, opts) {
-  if (!resultsEl) return;
-  resultsEl.innerHTML = "";
-  if (!results || results.length === 0) {
-    hideEl(resultsEl);
-    return;
-  }
-  var frag = document.createDocumentFragment();
-  var hasTimeColumn = opts && opts.showTime;
-  for (var i = 0; i < results.length; i++) {
-    var item = results[i];
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "search-result-item";
-    if (item.alreadyAdded) btn.className += " already-added";
-    btn.setAttribute("role", "option");
-    var labelSpan = document.createElement("span");
-    labelSpan.className = "result-label";
-    labelSpan.textContent = item.alreadyAdded ? item.label + " ✓" : item.label;
-    btn.appendChild(labelSpan);
-    if (hasTimeColumn) {
-      var timeSpan = document.createElement("span");
-      timeSpan.className = "result-time";
-      timeSpan.textContent = item.time || "";
-      btn.appendChild(timeSpan);
-    }
-    (function(zone) {
-      function handleSelect(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        onSelect(zone);
-        hideDropdown(resultsEl);
-      }
-      btn.addEventListener("mousedown", handleSelect);
-      btn.addEventListener("touchend", handleSelect);
-      btn.addEventListener("pointerdown", handleSelect);
-    })(item.zone);
-    frag.appendChild(btn);
-  }
-  resultsEl.appendChild(frag);
-  showEl(resultsEl);
+/** UTC offset of `zone` at `date`, in minutes. */
+function getOffsetMinutes(date, zone) {
+  const p = getZoneParts(date, zone);
+  const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+  return Math.round((asUtc - Math.floor(date.getTime() / 1000) * 1000) / 60000);
 }
 
-function scoreMatch(zone, terms, queryLower) {
-  var score = 0;
-  var aliases = ZONE_ALIASES[zone] || [];
-  for (var i = 0; i < aliases.length; i++) {
-    if (aliases[i].toLowerCase() === queryLower) { score = Math.max(score, 100); break; }
-    if (aliases[i].toLowerCase().indexOf(queryLower) === 0) score = Math.max(score, 80);
-    if (aliases[i].toLowerCase().indexOf(queryLower) !== -1) score = Math.max(score, 50);
-  }
-  var label = getZoneLabel(zone).toLowerCase();
-  if (label === queryLower) score = Math.max(score, 95);
-  if (label.indexOf(queryLower) === 0) score = Math.max(score, 75);
-  if (label.indexOf(queryLower) !== -1) score = Math.max(score, 45);
-  var zoneLower = zone.replace(/_/g, " ").toLowerCase();
-  var zoneParts = zoneLower.split("/");
-  for (var j = 0; j < zoneParts.length; j++) {
-    if (zoneParts[j].trim() === queryLower) score = Math.max(score, 90);
-    if (zoneParts[j].trim().indexOf(queryLower) === 0) score = Math.max(score, 70);
-    if (zoneParts[j].trim().indexOf(queryLower) !== -1) score = Math.max(score, 40);
-  }
-  if (score < 70) {
-    var allHit = true;
-    for (var k = 0; k < terms.length; k++) {
-      var found = false;
-      for (var m = 0; m < aliases.length; m++) {
-        if (aliases[m].toLowerCase().indexOf(terms[k]) !== -1) { found = true; break; }
-      }
-      if (!found) { allHit = false; break; }
-    }
-    if (allHit && terms.length > 0) score = Math.max(score, 70);
-  }
-  score += tzFamilyBoost(zone);
-  return score;
+function formatOffset(mins) {
+  const sign = mins < 0 ? "-" : "+";
+  const a = Math.abs(mins);
+  const h = Math.floor(a / 60), m = a % 60;
+  return "UTC" + sign + h + (m ? ":" + pad2(m) : "");
 }
 
-function searchTimezones(query) {
-  var q = query.toLowerCase().trim();
-  if (!q) return [];
-  var terms = q.split(/\s+/).filter(function(t) { return t.length > 0; });
-  var all = getAvailableTimezones();
-  var results = [];
-  for (var i = 0; i < all.length; i++) {
-    var zone = all[i];
-    var score = scoreMatch(zone, terms, q);
-    if (score > 0) {
-      results.push({ zone: zone, label: getZoneLabel(zone), score: score });
-    }
-  }
-  results.sort(function(a, b) { return b.score - a.score; });
-  return results.slice(0, 20);
+function formatDuration(mins) {
+  const a = Math.abs(mins);
+  const h = Math.floor(a / 60), m = a % 60;
+  if (!h) return m + "m";
+  return h + "h" + (m ? " " + m + "m" : "");
+}
+
+function timeParts(date, zone, withSeconds) {
+  const o = partsToObject(fmt(zone, withSeconds ? "timeSec" : "time").formatToParts(date));
+  return { hm: o.hour + ":" + o.minute, sec: o.second || "", period: o.dayPeriod || "" };
 }
 
 function formatTime(date, zone) {
-  try {
-    return new Intl.DateTimeFormat("en-US", {
-      timeZone: zone, hour: "numeric", minute: "2-digit", hour12: true
-    }).format(date);
-  } catch (e) {
-    return "--:--";
+  const t = timeParts(date, zone);
+  return t.hm + (t.period ? " " + t.period : "");
+}
+
+const dstCache = new Map();
+function isDst(date, zone) {
+  const year = getZoneParts(date, zone).year;
+  const key = zone + "|" + year;
+  let range = dstCache.get(key);
+  if (!range) {
+    const jan = getOffsetMinutes(new Date(Date.UTC(year, 0, 1)), zone);
+    const jul = getOffsetMinutes(new Date(Date.UTC(year, 6, 1)), zone);
+    range = { std: Math.min(jan, jul), hasDst: jan !== jul };
+    dstCache.set(key, range);
   }
+  return range.hasDst && getOffsetMinutes(date, zone) > range.std;
 }
 
-function formatDateDisplay(date, zone) {
+function getAbbreviation(date, zone) {
   try {
-    return new Intl.DateTimeFormat("en-US", {
-      timeZone: zone,
-      weekday: "long", year: "numeric", month: "long", day: "numeric"
-    }).format(date);
-  } catch (e) {
-    return "--";
-  }
-}
-
-function getUTCOffset(date, zone) {
-  try {
-    var parts = new Intl.DateTimeFormat("en-US", {
-      timeZone: zone, timeZoneName: "shortOffset", hour: "numeric", minute: "2-digit"
-    }).formatToParts(date);
-    for (var i = 0; i < parts.length; i++) {
-      if (parts[i].type === "timeZoneName") {
-        var v = parts[i].value || "";
-        if (v.indexOf("GMT") === 0) return v.replace("GMT", "UTC");
-        if (v.indexOf("UTC") === 0) return v;
-        return "UTC" + v;
-      }
-    }
+    const name = partsToObject(fmt(zone, "abbr").formatToParts(date)).timeZoneName || "";
+    if (/^[A-Z]{2,5}$/.test(name)) return name;
   } catch (e) {}
-  return "";
-}
-
-function getAbbreviationForZone(date, zone) {
-  var resolved = resolveZone(zone);
-  var knownMap = {
-    "Asia/Kolkata": "IST",
-    "Asia/Calcutta": "IST",
-    "Asia/Tokyo": "JST",
-    "America/Los_Angeles": "PST/PDT",
-    "America/New_York": "EST/EDT",
-    "America/Chicago": "CST/CDT",
-    "America/Denver": "MST/MDT",
-    "America/Anchorage": "AKST/AKDT",
-    "Pacific/Honolulu": "HST",
-    "Europe/Berlin": "CET/CEST",
-    "Europe/Paris": "CET/CEST",
-    "Europe/London": "GMT/BST",
-    "Europe/Amsterdam": "CET/CEST",
-    "Europe/Zurich": "CET/CEST",
-    "Australia/Sydney": "AEST/AEDT",
-    "Australia/Adelaide": "ACST/ACDT",
-    "Australia/Perth": "AWST",
-    "Asia/Seoul": "KST",
-    "Asia/Singapore": "SGT",
-    "Asia/Hong_Kong": "HKT",
-    "Asia/Dubai": "GST",
-    "America/Sao_Paulo": "BRT",
-    "Africa/Cairo": "EET/EEST",
-    "Pacific/Auckland": "NZST/NZDT",
-    "Africa/Johannesburg": "SAST",
-    "America/Argentina/Buenos_Aires": "ART",
-    "Asia/Karachi": "PKT",
-    "Asia/Dhaka": "BST",
-    "Asia/Kathmandu": "NPT",
-    "UTC": "UTC",
-    "Etc/UTC": "UTC",
-    "Etc/GMT": "GMT",
-    "GMT": "GMT",
-    "Asia/Shanghai": "CST",
-    "Europe/Moscow": "MSK",
-    "Asia/Yekaterinburg": "YEKT",
-    "Asia/Krasnoyarsk": "KRAT",
-    "Asia/Vladivostok": "VLAT"
-  };
-
-  try {
-    var parts = new Intl.DateTimeFormat("en-US", {
-      timeZone: resolved, timeZoneName: "short"
-    }).formatToParts(date);
-    for (var i = 0; i < parts.length; i++) {
-      if (parts[i].type === "timeZoneName") {
-        var val = parts[i].value || "";
-        if (val && val.indexOf("GMT") !== 0 && val.indexOf("UTC") !== 0 && val.indexOf("+") === -1 && val.indexOf("-") === -1) {
-          return val;
-        }
-      }
-    }
-  } catch (e) {}
-
-  if (knownMap[resolved]) return knownMap[resolved];
-  if (knownMap[zone]) return knownMap[zone];
-
-  return "";
-}
-
-function updateClockDisplays() {
-  var now = new Date();
-  var cards = document.querySelectorAll(".clock");
-  for (var i = 0; i < cards.length; i++) {
-    var card = cards[i];
-    var zone = card.getAttribute("data-zone");
-    if (!zone) continue;
-    var timeEl = card.querySelector(".time-display");
-    var dateEl = card.querySelector(".zone-date");
-    var offsetEl = card.querySelector(".zone-offset");
-    var abbrEl = card.querySelector(".zone-abbr");
-
-    if (timeEl) timeEl.textContent = formatTime(now, zone);
-    if (dateEl) dateEl.textContent = formatDateDisplay(now, zone);
-    if (offsetEl) offsetEl.textContent = getUTCOffset(now, zone);
-
-    var abbrText = getAbbreviationForZone(now, zone);
-    if (abbrEl) {
-      if (abbrText) {
-        abbrEl.textContent = abbrText;
-        abbrEl.style.display = "inline-block";
-      } else {
-        abbrEl.style.display = "none";
-      }
-    }
-  }
-}
-
-function loadUserClocks() {
-  try {
-    var raw = localStorage.getItem("zonetimes-user-clocks");
-    if (raw) return JSON.parse(raw);
-  } catch (e) {}
-  return [];
-}
-
-function saveUserClocks(clocks) {
-  try {
-    localStorage.setItem("zonetimes-user-clocks", JSON.stringify(clocks));
-  } catch (e) {}
-}
-
-function getUserClocks() {
-  return loadUserClocks().filter(function(c) { return zoneSupported(c.zone); });
-}
-
-function addUserClock(zone, label) {
-  var clocks = loadUserClocks();
-  var exists = clocks.some(function(c) { return c.zone === zone || resolveZone(c.zone) === resolveZone(zone); });
-  if (exists) return false;
-  clocks.push({ zone: zone, label: label });
-  saveUserClocks(clocks);
-  return true;
-}
-
-function removeUserClock(zone) {
-  var clocks = loadUserClocks();
-  clocks = clocks.filter(function(c) { return c.zone !== zone && resolveZone(c.zone) !== resolveZone(zone); });
-  saveUserClocks(clocks);
-}
-
-function isUserClock(zone) {
-  var clocks = loadUserClocks();
-  return clocks.some(function(c) { return c.zone === zone || resolveZone(c.zone) === resolveZone(zone); });
-}
-
-function isDefaultClock(zone) {
-  return DEFAULT_CLOCKS.some(function(d) { return resolveZone(d.zone) === resolveZone(zone); });
-}
-
-function createClockCard(zone, label, isUser) {
-  var card = document.createElement("div");
-  card.className = "clock";
-  card.setAttribute("data-zone", zone);
-
-  if (isUser) {
-    var removeBtn = document.createElement("button");
-    removeBtn.type = "button";
-    removeBtn.className = "remove-btn";
-    removeBtn.textContent = "\u00d7";
-    removeBtn.setAttribute("aria-label", "Remove clock");
-    removeBtn.addEventListener("click", function(e) {
-      e.stopPropagation();
-      removeUserClock(zone);
-      card.remove();
-    });
-    card.appendChild(removeBtn);
-  }
-
-  var timeEl = document.createElement("div");
-  timeEl.className = "time-display";
-  timeEl.textContent = "--:--";
-
-  var labelDiv = document.createElement("div");
-  labelDiv.className = "zone-label";
-  labelDiv.textContent = label;
-
-  var dateEl = document.createElement("div");
-  dateEl.className = "zone-date";
-  dateEl.textContent = "--";
-
-  var metaDiv = document.createElement("div");
-  metaDiv.className = "zone-meta";
-
-  var abbrSpan = document.createElement("span");
-  abbrSpan.className = "zone-abbr";
-  abbrSpan.textContent = "";
-
-  var offsetSpan = document.createElement("span");
-  offsetSpan.className = "zone-offset";
-  offsetSpan.textContent = "";
-
-  metaDiv.appendChild(abbrSpan);
-  metaDiv.appendChild(offsetSpan);
-
-  card.appendChild(timeEl);
-  card.appendChild(labelDiv);
-  card.appendChild(dateEl);
-  card.appendChild(metaDiv);
-
-  return card;
+  const known = KNOWN_ABBR[zone];
+  if (!known) return "";
+  if (typeof known === "string") return known;
+  return isDst(date, zone) ? known[1] : known[0];
 }
 
 function getLocalTimeZone() {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-  } catch (e) {
-    return "";
-  }
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; }
 }
 
-function renderClocks() {
-  var container = document.getElementById("clockContainer");
-  if (!container) return;
-  container.innerHTML = "";
-  var defaultAdded = [];
+function cityFromZone(zone) {
+  if (zone === "UTC") return "UTC";
+  const parts = zone.split("/");
+  return parts[parts.length - 1].replace(/_/g, " ");
+}
 
-  // 1. Hero Card: Your Local Time (always Card 1)
-  var localZone = resolveZone(getLocalTimeZone());
-  if (localZone && zoneSupported(localZone)) {
-    var localLabel = "Your Local Time (" + getZoneLabel(localZone) + ")";
-    var localCard = createClockCard(localZone, localLabel, false);
-    localCard.classList.add("local-clock");
-    container.appendChild(localCard);
+function getZoneLabel(zone) {
+  const r = resolveZone(zone);
+  return KNOWN_LABELS[r] || KNOWN_LABELS[zone] || fixedOffsetLabel(r) || cityFromZone(r);
+}
+
+/* ---------- Fixed UTC offsets ("UTC-5", "GMT+5:30", "+05:45") ---------- */
+
+// Real zones with a fixed (no-DST) non-whole-hour offset, used when the browser
+// doesn't accept "+05:30"-style identifiers.
+const FIXED_FRACTIONAL_ZONES = {
+  "-570": "Pacific/Marquesas", "210": "Asia/Tehran", "270": "Asia/Kabul", "330": "Asia/Kolkata",
+  "345": "Asia/Kathmandu", "390": "Asia/Yangon", "525": "Australia/Eucla", "570": "Australia/Darwin"
+};
+
+/** "UTC-5" → -300, "gmt +5:30" → 330, "+0545" → 345. Returns null if not an offset. */
+function parseOffsetQuery(text) {
+  const s = String(text).trim().toLowerCase().replace(/[−–—]/g, "-");
+  const m = s.match(/^(?:utc|gmt|z)?\s*([+-])\s*(\d{1,2})(?::?(\d{2}))?$/);
+  if (!m) return null;
+  const h = +m[2], min = m[3] ? +m[3] : 0;
+  if (h > 14 || min % 15 !== 0 || min > 45) return null;
+  const total = (h * 60 + min) * (m[1] === "-" ? -1 : 1);
+  return total >= -12 * 60 && total <= 14 * 60 ? total : null;
+}
+
+/** IANA-compatible zone for a fixed offset in minutes, or "" if unsupported. */
+function zoneForOffset(mins) {
+  if (mins === 0) return "UTC";
+  if (mins % 60 === 0) {
+    // POSIX-style names: Etc/GMT+5 means UTC-5.
+    const z = "Etc/GMT" + (mins > 0 ? "-" : "+") + Math.abs(mins / 60);
+    if (zoneSupported(z)) return z;
   }
+  const a = Math.abs(mins);
+  const iso = (mins < 0 ? "-" : "+") + pad2(Math.floor(a / 60)) + ":" + pad2(a % 60);
+  if (zoneSupported(iso)) return iso;
+  const fallback = FIXED_FRACTIONAL_ZONES[String(mins)];
+  return fallback && zoneSupported(fallback) ? fallback : "";
+}
 
-  // 2. Mandatory Top Clocks: UTC & GMT placed immediately after Local Time (Cards 2 & 3)
-  var topClocks = [
-    { zone: "UTC", label: "UTC – Universal Time" },
-    { zone: "Etc/GMT", label: "GMT – Greenwich Mean Time" }
-  ];
+/** Human label for fixed-offset zone ids; "" for normal zones. */
+function fixedOffsetLabel(zone) {
+  let m = zone.match(/^Etc\/GMT([+-])(\d{1,2})$/);
+  if (m) return "UTC" + (m[1] === "+" ? "-" : "+") + (+m[2]);
+  m = zone.match(/^([+-])(\d{2}):(\d{2})$/);
+  if (m) return "UTC" + m[1] + (+m[2]) + (m[3] !== "00" ? ":" + m[3] : "");
+  return "";
+}
 
-  for (var k = 0; k < topClocks.length; k++) {
-    var tz = resolveZone(topClocks[k].zone);
-    if (zoneSupported(tz) && defaultAdded.indexOf(tz) === -1) {
-      defaultAdded.push(tz);
-      container.appendChild(createClockCard(tz, topClocks[k].label, false));
+/** Results for an offset query: the fixed offset itself, then popular cities currently at it. */
+function offsetResults(mins) {
+  const out = [];
+  const zone = zoneForOffset(mins);
+  if (zone) {
+    out.push({ zone, label: fixedOffsetLabel(zone) || getZoneLabel(zone), score: 200 });
+  }
+  const now = new Date();
+  const seen = new Set(out.map((r) => r.zone));
+  for (const z of Object.keys(KNOWN_LABELS)) {
+    const r = resolveZone(z);
+    if (seen.has(r) || !zoneSupported(r) || fixedOffsetLabel(r) || r === "UTC") continue;
+    if (getOffsetMinutes(now, r) === mins) {
+      seen.add(r);
+      out.push({ zone: r, label: getZoneLabel(r), score: 150 });
     }
   }
-
-  // 3. Remaining Default Global Clocks
-  for (var i = 0; i < DEFAULT_CLOCKS.length; i++) {
-    var dc = DEFAULT_CLOCKS[i];
-    var zone = resolveZone(dc.zone);
-    if (zone === "UTC" || zone === "Etc/GMT") continue;
-    if (zoneSupported(zone) && defaultAdded.indexOf(zone) === -1) {
-      defaultAdded.push(zone);
-      container.appendChild(createClockCard(zone, dc.label, false));
-    }
-  }
-
-  var userClocks = getUserClocks();
-  for (var j = 0; j < userClocks.length; j++) {
-    var uc = userClocks[j];
-    var uz = resolveZone(uc.zone);
-    if (zoneSupported(uz) && defaultAdded.indexOf(uz) === -1) {
-      defaultAdded.push(uz);
-      var card = createClockCard(uz, uc.label, true);
-      card.classList.add("highlight");
-      container.appendChild(card);
-      setTimeout((function(c) {
-        return function() { if (c) c.classList.remove("highlight"); };
-      })(card), 1500);
-    }
-  }
-
-  updateClockDisplays();
+  return out;
 }
 
-function clearThemeClasses(keepLight) {
-  var body = document.body;
-  var keep = [];
-  var parts = body.className.split(/\s+/);
-  for (var i = 0; i < parts.length; i++) {
-    var c = parts[i];
-    if (!c) continue;
-    if (c.indexOf("theme-") === 0) continue;
-    if (c === "light" && !keepLight) continue;
-    keep.push(c);
-  }
-  body.className = keep.join(" ");
+function getReference(zone) {
+  const r = resolveZone(zone);
+  return TZ_REFERENCE.find((ref) => resolveZone(ref.zone) === r) || null;
 }
 
-function setThemeMode(mode) {
-  localStorage.setItem("zonetimes-theme-mode", mode);
-  var isLight = mode === "light";
-  clearThemeClasses(isLight);
-  if (isLight) {
-    document.body.classList.add("light");
-    var lt = localStorage.getItem("zonetimes-light-theme") || "";
-    if (lt) document.body.classList.add(lt);
-  } else {
-    var dt = localStorage.getItem("zonetimes-dark-theme") || "";
-    if (dt) document.body.classList.add(dt);
-  }
-  updateThemePanel();
-  updateThemeToggleIcon();
-}
-
-function setTheme(slug, group) {
-  var mode = (group || "").toLowerCase() === "light" ? "light" : "dark";
-  localStorage.setItem("zonetimes-theme-mode", mode);
-  if (mode === "light") {
-    localStorage.setItem("zonetimes-light-theme", slug || "");
-  } else {
-    localStorage.setItem("zonetimes-dark-theme", slug || "");
-  }
-  clearThemeClasses(mode === "light");
-  if (mode === "light") document.body.classList.add("light");
-  if (slug) document.body.classList.add(slug);
-  updateThemePanel();
-  updateThemeToggleIcon();
-}
-
-function initTheme() {
-  var mode = localStorage.getItem("zonetimes-theme-mode") || "dark";
-  setThemeMode(mode);
-}
-
-function updateThemePanel() {
-  var panel = document.getElementById("themeSwitcherPanel");
-  if (!panel) return;
-
-  var body = document.body;
-  var mode = body.classList.contains("light") ? "light" : "dark";
-  var currentSlug = "";
-  var allClasses = body.className.split(/\s+/);
-  for (var i = 0; i < allClasses.length; i++) {
-    if (allClasses[i].indexOf("theme-") === 0) {
-      currentSlug = allClasses[i];
-      break;
-    }
-  }
-
-  panel.innerHTML = "";
-
-  var groups = {};
-  for (var g = 0; g < THEMES.length; g++) {
-    var t = THEMES[g];
-    if (!groups[t.group]) groups[t.group] = [];
-    groups[t.group].push(t);
-  }
-
-  var groupNames = Object.keys(groups);
-  for (var gi = 0; gi < groupNames.length; gi++) {
-    var gn = groupNames[gi];
-    var groupLabel = document.createElement("div");
-    groupLabel.className = "theme-group-label";
-    groupLabel.textContent = gn;
-    panel.appendChild(groupLabel);
-
-    var items = groups[gn];
-    for (var ti = 0; ti < items.length; ti++) {
-      var theme = items[ti];
-      var isActive = (currentSlug === theme.slug) && (mode === gn.toLowerCase());
-
-      var row = document.createElement("button");
-      row.type = "button";
-      row.className = "theme-option" + (isActive ? " active" : "");
-
-      var swatches = document.createElement("span");
-      swatches.className = "theme-swatch";
-      swatches.setAttribute("aria-hidden", "true");
-      for (var si = 0; si < theme.swatch.length; si++) {
-        var dot = document.createElement("span");
-        dot.style.backgroundColor = theme.swatch[si];
-        swatches.appendChild(dot);
-      }
-
-      var nameSpan = document.createElement("span");
-      nameSpan.className = "theme-option-name";
-      nameSpan.textContent = theme.name;
-
-      row.appendChild(swatches);
-      row.appendChild(nameSpan);
-
-      (function(slug, group) {
-        function selectThemeHandler(e) {
-          e.preventDefault();
-          setTheme(slug, group);
-        }
-        row.addEventListener("mousedown", selectThemeHandler);
-        row.addEventListener("touchend", selectThemeHandler);
-        row.addEventListener("pointerdown", selectThemeHandler);
-      })(theme.slug, theme.group);
-
-      panel.appendChild(row);
-    }
-  }
-}
-
-function buildThemeSwitcherPanel() {
-  var panel = document.getElementById("themeSwitcherPanel");
-  if (!panel) return;
-  updateThemePanel();
-}
-
-function parseDateDMY(value) {
-  if (!value) return { valid: false, iso: null, day: null, month: null, year: null };
-  var str = value.trim().replace(/[/.\s]/g, "-");
-
-  var match = str.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
-  if (match) {
-    var d = parseInt(match[1], 10);
-    var m = parseInt(match[2], 10);
-    var y = parseInt(match[3], 10);
-    if (m >= 1 && m <= 12 && d >= 1 && d <= 31 && y >= 1900 && y <= 2100) {
-      return {
-        valid: true,
-        iso: y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0"),
-        day: d, month: m, year: y
-      };
-    }
-  }
-
-  var alt = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-  if (alt) {
-    var dAlt = parseInt(alt[3], 10);
-    var mAlt = parseInt(alt[2], 10);
-    var yAlt = parseInt(alt[1], 10);
-    if (mAlt >= 1 && mAlt <= 12 && dAlt >= 1 && dAlt <= 31 && yAlt >= 1900 && yAlt <= 2100) {
-      return {
-        valid: true,
-        iso: yAlt + "-" + String(mAlt).padStart(2, "0") + "-" + String(dAlt).padStart(2, "0"),
-        day: dAlt, month: mAlt, year: yAlt
-      };
-    }
-  }
-
-  var rawDigits = value.replace(/\D/g, "");
-  if (rawDigits.length === 8) {
-    var dRaw = parseInt(rawDigits.slice(0, 2), 10);
-    var mRaw = parseInt(rawDigits.slice(2, 4), 10);
-    var yRaw = parseInt(rawDigits.slice(4, 8), 10);
-    if (mRaw >= 1 && mRaw <= 12 && dRaw >= 1 && dRaw <= 31 && yRaw >= 1900 && yRaw <= 2100) {
-      return {
-        valid: true,
-        iso: yRaw + "-" + String(mRaw).padStart(2, "0") + "-" + String(dRaw).padStart(2, "0"),
-        day: dRaw, month: mRaw, year: yRaw
-      };
-    }
-  }
-
-  return { valid: false, iso: null, day: null, month: null, year: null };
-}
-
+/** Convert a wall-clock time in `zone` to an absolute Date. */
 function createDateForZone(day, month, year, hour, minute, zone) {
-  var targetUtc = Date.UTC(year, month - 1, day, hour, minute, 0);
-  var d = new Date(targetUtc);
-
-  for (var i = 0; i < 5; i++) {
-    var formatter = new Intl.DateTimeFormat("en-US", {
-      timeZone: zone,
-      year: "numeric", month: "2-digit", day: "2-digit",
-      hour: "2-digit", minute: "2-digit", second: "2-digit",
-      hour12: false
-    });
-    var parts = formatter.formatToParts(d);
-    var actual = {};
-    for (var j = 0; j < parts.length; j++) {
-      if (parts[j].type !== "literal") {
-        actual[parts[j].type] = parseInt(parts[j].value, 10);
-      }
-    }
-    if (actual.hour === 24) actual.hour = 0;
-
-    var actualAsUtc = Date.UTC(
-      actual.year,
-      actual.month - 1,
-      actual.day,
-      actual.hour,
-      actual.minute,
-      actual.second || 0
-    );
-
-    var diff = targetUtc - actualAsUtc;
-    if (diff === 0) {
-      return d;
-    }
+  const target = Date.UTC(year, month - 1, day, hour, minute, 0);
+  let d = new Date(target);
+  for (let i = 0; i < 4; i++) {
+    const p = getZoneParts(d, zone);
+    const diff = target - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+    if (diff === 0) break;
     d = new Date(d.getTime() + diff);
   }
   return d;
 }
 
-function parseTimeInput(timeStr, ampmVal) {
-  var str = (timeStr || "").trim().toUpperCase();
-  if (!str) return { hour: 0, minute: 0 };
+/* =====================================================================
+   SEARCH (index built once, lazily)
+   ===================================================================== */
 
-  var hasAm = str.indexOf("AM") !== -1;
-  var hasPm = str.indexOf("PM") !== -1;
-  var clean = str.replace(/[^\d:]/g, "");
-  var parts = clean.split(":");
-  var h = parseInt(parts[0], 10);
-  var m = parts.length > 1 ? parseInt(parts[1], 10) : 0;
-  if (isNaN(h)) h = 0;
-  if (isNaN(m)) m = 0;
+let searchIndex = null;
 
-  var isPm = hasPm || (!hasAm && (ampmVal || "").toUpperCase() === "PM");
-  var isAm = hasAm || (!hasPm && (ampmVal || "").toUpperCase() === "AM");
+function normalizeAbbrQuery(q) {
+  return q.toUpperCase().replace(/[()]/g, " ").replace(/\s+/g, " ").trim();
+}
 
-  if (!hasAm && !hasPm && h >= 13) {
-    return { hour: h, minute: m };
+function getSearchIndex() {
+  if (searchIndex) return searchIndex;
+
+  const aliasesByZone = new Map();
+  const addAliases = (zone, list) => {
+    const r = resolveZone(zone);
+    if (!aliasesByZone.has(r)) aliasesByZone.set(r, new Set());
+    const set = aliasesByZone.get(r);
+    list.forEach((a) => { const v = a.toLowerCase().replace(/[()]/g, "").replace(/\s+/g, " ").trim(); if (v) set.add(v); });
+  };
+  Object.keys(ZONE_ALIASES).forEach((z) => addAliases(z, ZONE_ALIASES[z]));
+  TZ_REFERENCE.forEach((ref) => {
+    addAliases(ref.zone, ref.cities);
+    addAliases(ref.zone, ref.abbr.split("/"));
+    addAliases(ref.zone, [ref.name]);
+  });
+
+  let zones = [];
+  try { if (Intl.supportedValuesOf) zones = Intl.supportedValuesOf("timeZone"); } catch (e) {}
+  zones = zones.concat(["UTC"], DEFAULT_CLOCKS.map((c) => c.zone), Object.keys(KNOWN_LABELS), Object.keys(ZONE_ALIASES), TZ_REFERENCE.map((r) => r.zone));
+
+  const seen = new Set();
+  searchIndex = [];
+  for (const z of zones) {
+    const zone = resolveZone(z);
+    if (seen.has(zone) || !zoneSupported(zone)) continue;
+    seen.add(zone);
+    const label = getZoneLabel(zone);
+    searchIndex.push({
+      zone,
+      label,
+      labelLower: label.toLowerCase(),
+      aliases: Array.from(aliasesByZone.get(zone) || []),
+      parts: zone.replace(/_/g, " ").toLowerCase().split("/")
+    });
+  }
+  return searchIndex;
+}
+
+function scoreEntry(entry, q, terms, primaryZone) {
+  let score = 0;
+  for (const a of entry.aliases) {
+    if (a === q) { score = 100; break; }
+    if (a.startsWith(q)) score = Math.max(score, 80);
+    else if (score < 50 && a.includes(q)) score = 50;
+  }
+  if (entry.labelLower === q) score = Math.max(score, 95);
+  else if (entry.labelLower.startsWith(q)) score = Math.max(score, 75);
+  else if (entry.labelLower.includes(q)) score = Math.max(score, 45);
+  for (const p of entry.parts) {
+    if (p === q) score = Math.max(score, 105);
+    else if (p.startsWith(q)) score = Math.max(score, 70);
+    else if (p.includes(q)) score = Math.max(score, 40);
+  }
+  if (score < 60 && terms.length > 1) {
+    const hay = entry.labelLower + " " + entry.parts.join(" ") + " " + entry.aliases.join(" ");
+    if (terms.every((t) => hay.includes(t))) score = 60;
+  }
+  if (score > 0 && entry.zone === primaryZone) score = 120;
+  return score;
+}
+
+function searchTimezones(query, limit) {
+  const q = query.toLowerCase().replace(/[()]/g, " ").replace(/\s+/g, " ").trim();
+  if (!q) return [];
+  const offset = parseOffsetQuery(q);
+  if (offset !== null) return offsetResults(offset).slice(0, limit || 20);
+  const terms = q.split(" ");
+  const primary = ABBR_MAP[normalizeAbbrQuery(q)];
+  const primaryZone = primary ? resolveZone(primary) : "";
+  const results = [];
+  for (const entry of getSearchIndex()) {
+    const score = scoreEntry(entry, q, terms, primaryZone);
+    if (score > 0) results.push({ zone: entry.zone, label: entry.label, score });
+  }
+  results.sort((a, b) => b.score - a.score || a.label.localeCompare(b.label));
+  return results.slice(0, limit || 20);
+}
+
+/* =====================================================================
+   CLOCK LIST STATE
+   ===================================================================== */
+
+function sanitizeClocks(list) {
+  const out = [];
+  const seen = new Set();
+  if (!Array.isArray(list)) return out;
+  for (const c of list) {
+    if (!c || typeof c.zone !== "string") continue;
+    const zone = resolveZone(c.zone);
+    if (!zoneSupported(zone) || seen.has(zone)) continue;
+    seen.add(zone);
+    const label = typeof c.label === "string" && c.label.trim() ? c.label.trim().slice(0, 80) : getZoneLabel(zone);
+    out.push({ zone, label });
+  }
+  return out;
+}
+
+function defaultClocks() {
+  const local = localZone ? [{ zone: localZone, label: getZoneLabel(localZone) }] : [];
+  // sanitizeClocks drops unsupported zones and the later duplicate of the local zone.
+  return sanitizeClocks(local.concat(DEFAULT_CLOCKS));
+}
+
+function loadClocks() {
+  const saved = store.getJSON(STORE.clocks);
+  if (Array.isArray(saved)) return sanitizeClocks(saved);
+  // First visit (or upgrade from the old format): defaults + previously added clocks.
+  const legacy = store.getJSON(STORE.legacyClocks);
+  const list = sanitizeClocks(defaultClocks().concat(Array.isArray(legacy) ? legacy : []));
+  store.set(STORE.clocks, JSON.stringify(list));
+  return list;
+}
+
+let clocks = [];
+let sortMode = "custom";
+let cardRefs = [];
+const localZone = (() => { const z = resolveZone(getLocalTimeZone()); return zoneSupported(z) ? z : ""; })();
+
+function saveClocks() { store.set(STORE.clocks, JSON.stringify(clocks)); }
+function hasClock(zone) { const r = resolveZone(zone); return clocks.some((c) => c.zone === r); }
+
+function findCard(zone) {
+  const r = resolveZone(zone);
+  const ref = cardRefs.find((x) => x.zone === r);
+  return ref ? ref.card : null;
+}
+
+/* =====================================================================
+   RENDERING: hero + clock cards
+   ===================================================================== */
+
+let heroRefs = null;
+
+function renderHero() {
+  const hero = $("localHero");
+  if (!hero || !localZone) return;
+  hero.textContent = "";
+
+  const left = el("div", "hero-main");
+  const eyebrow = el("div", "hero-eyebrow");
+  eyebrow.append(el("span", "live-dot"), document.createTextNode("Your local time"));
+  const time = el("div", "hero-time");
+  const hm = el("span", "hm"), sec = el("span", "sec"), ampm = el("span", "ampm");
+  time.append(hm, sec, ampm);
+  left.append(eyebrow, time);
+
+  const right = el("div", "hero-details");
+  const place = el("div", "hero-place");
+  const date = el("div", "hero-date");
+  const meta = el("div", "hero-meta");
+  const abbr = el("span", "badge"), offset = el("span", "zone-offset");
+  meta.append(abbr, offset);
+  right.append(place, date, meta);
+
+  hero.append(left, right);
+  const ref = getReference(localZone);
+  place.textContent = getZoneLabel(localZone) + (ref ? " · " + ref.name : "");
+  heroRefs = { hm, sec, ampm, date, abbr, offset };
+  hero.classList.remove("hidden");
+}
+
+function updateHero(now, minuteChanged) {
+  if (!heroRefs) return;
+  const t = timeParts(now, localZone, true);
+  heroRefs.hm.textContent = t.hm;
+  heroRefs.sec.textContent = ":" + t.sec;
+  heroRefs.ampm.textContent = t.period;
+  if (minuteChanged) {
+    heroRefs.date.textContent = fmt(localZone, "date").format(now);
+    const abbr = getAbbreviation(now, localZone);
+    heroRefs.abbr.textContent = abbr;
+    heroRefs.abbr.classList.toggle("hidden", !abbr);
+    heroRefs.offset.textContent = formatOffset(getOffsetMinutes(now, localZone));
+    document.title = formatTime(now, localZone) + " · ZoneTimes – World Clock & Timezone Converter";
+  }
+}
+
+function createClockCard(entry, index) {
+  const card = el("article", "clock");
+  card.dataset.zone = entry.zone;
+  card.style.setProperty("--i", Math.min(index, 16));
+  card.setAttribute("aria-label", entry.label);
+
+  const remove = el("button", "remove-btn");
+  remove.type = "button";
+  remove.setAttribute("aria-label", "Remove " + entry.label);
+  remove.title = "Remove";
+  remove.appendChild(icon("x"));
+  remove.addEventListener("click", () => removeClock(entry.zone));
+
+  const top = el("div", "clock-top");
+  const dn = el("span", "daynight");
+  const rel = el("span", "rel");
+  top.append(dn, rel);
+
+  const time = el("div", "time-display");
+  const hm = el("span", "hm"), ampm = el("span", "ampm");
+  time.append(hm, ampm);
+
+  const label = el("h3", "zone-label", entry.label);
+  const date = el("div", "zone-date");
+  const dateText = el("span"), dayBadge = el("span", "day-badge");
+  date.append(dateText, dayBadge);
+
+  const meta = el("div", "zone-meta");
+  const abbr = el("span", "badge"), offset = el("span", "zone-offset");
+  meta.append(abbr, offset);
+
+  card.append(remove, top, time, label, date, meta);
+  return { zone: entry.zone, card, dn, rel, hm, ampm, dateText, dayBadge, abbr, offset, isNight: null };
+}
+
+function localYmd(now) { return now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate(); }
+
+function updateCard(ref, now, localOffset, localDay) {
+  const p = getZoneParts(now, ref.zone);
+  const t = timeParts(now, ref.zone);
+  ref.hm.textContent = t.hm;
+  ref.ampm.textContent = t.period;
+  ref.dateText.textContent = fmt(ref.zone, "dateShort").format(now);
+
+  const off = getOffsetMinutes(now, ref.zone);
+  ref.offset.textContent = formatOffset(off);
+  const abbr = getAbbreviation(now, ref.zone);
+  ref.abbr.textContent = abbr;
+  ref.abbr.classList.toggle("hidden", !abbr);
+
+  const diff = off - localOffset;
+  ref.rel.textContent = diff === 0 ? "Same as you" : formatDuration(diff) + (diff > 0 ? " ahead" : " behind");
+
+  const zoneDay = p.year * 10000 + p.month * 100 + p.day;
+  ref.dayBadge.textContent = zoneDay > localDay ? "Tomorrow" : zoneDay < localDay ? "Yesterday" : "";
+
+  const night = p.hour < 6 || p.hour >= 18;
+  if (night !== ref.isNight) {
+    ref.isNight = night;
+    ref.card.classList.toggle("is-night", night);
+    ref.dn.textContent = "";
+    ref.dn.appendChild(icon(night ? "night" : "day"));
+    ref.dn.title = night ? "Night" : "Day";
+  }
+}
+
+function updateCards(now) {
+  const localOffset = -now.getTimezoneOffset();
+  const localDay = localYmd(now);
+  for (const ref of cardRefs) updateCard(ref, now, localOffset, localDay);
+}
+
+function orderedClocks() {
+  if (sortMode !== "offset") return clocks.slice();
+  const now = new Date();
+  return clocks
+    .map((c) => ({ c, off: getOffsetMinutes(now, c.zone) }))
+    .sort((a, b) => a.off - b.off || a.c.label.localeCompare(b.c.label))
+    .map((x) => x.c);
+}
+
+function renderClocks(opts) {
+  const container = $("clockContainer");
+  container.textContent = "";
+  cardRefs = [];
+  const frag = document.createDocumentFragment();
+  orderedClocks().forEach((entry, i) => {
+    const ref = createClockCard(entry, i);
+    cardRefs.push(ref);
+    frag.appendChild(ref.card);
+  });
+  container.classList.toggle("animate-in", !!(opts && opts.animate));
+  container.appendChild(frag);
+  updateCards(new Date());
+  updateClockMeta();
+}
+
+function updateClockMeta() {
+  $("clockCount").textContent = clocks.length ? "(" + clocks.length + ")" : "";
+  $("emptyState").classList.toggle("hidden", clocks.length > 0);
+}
+
+function addClock(zone, label) {
+  zone = resolveZone(zone);
+  if (!zoneSupported(zone)) return;
+  if (hasClock(zone)) { highlightCard(findCard(zone)); return; }
+  clocks.push({ zone, label: (label || getZoneLabel(zone)).slice(0, 80) });
+  saveClocks();
+  if (sortMode === "offset") {
+    renderClocks();
+  } else {
+    const container = $("clockContainer");
+    container.classList.remove("animate-in");
+    const ref = createClockCard(clocks[clocks.length - 1], 0);
+    cardRefs.push(ref);
+    container.appendChild(ref.card);
+    const now = new Date();
+    updateCard(ref, now, -now.getTimezoneOffset(), localYmd(now));
+    updateClockMeta();
+  }
+  highlightCard(findCard(zone));
+}
+
+function removeClock(zone) {
+  const idx = clocks.findIndex((c) => c.zone === zone);
+  if (idx === -1) return;
+  const removed = clocks.splice(idx, 1)[0];
+  saveClocks();
+  const refIdx = cardRefs.findIndex((r) => r.zone === zone);
+  if (refIdx !== -1) {
+    const card = cardRefs[refIdx].card;
+    // Keep keyboard focus on a sensible neighbour.
+    const next = cardRefs[refIdx + 1] || cardRefs[refIdx - 1];
+    const hadFocus = card.contains(document.activeElement);
+    card.remove();
+    cardRefs.splice(refIdx, 1);
+    if (hadFocus) (next ? next.card.querySelector(".remove-btn") : $("searchInput")).focus();
+  }
+  updateClockMeta();
+  showToast("Removed " + removed.label, "Undo", () => {
+    if (hasClock(removed.zone)) return;
+    clocks.splice(Math.min(idx, clocks.length), 0, removed);
+    saveClocks();
+    renderClocks();
+    highlightCard(findCard(removed.zone));
+  });
+}
+
+function resetClocks() {
+  const previous = clocks.slice();
+  clocks = defaultClocks();
+  saveClocks();
+  renderClocks({ animate: true });
+  showToast("Clocks reset to defaults", "Undo", () => {
+    clocks = previous;
+    saveClocks();
+    renderClocks();
+  });
+}
+
+function setSortMode(mode) {
+  sortMode = mode === "offset" ? "offset" : "custom";
+  store.set(STORE.sort, sortMode);
+  document.querySelectorAll(".seg [data-sort]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sort === sortMode)));
+}
+
+/* =====================================================================
+   TICKER: hero every second, cards once per minute, paused when hidden
+   ===================================================================== */
+
+let tickTimer = null;
+let lastMinute = -1;
+
+function tick() {
+  const now = new Date();
+  const minute = Math.floor(now.getTime() / 60000);
+  const minuteChanged = minute !== lastMinute;
+  updateHero(now, minuteChanged);
+  if (minuteChanged) {
+    // Day/offset may have changed (e.g. DST or re-sort needed) – cards are cheap with cached formatters.
+    if (lastMinute !== -1) updateCards(now);
+    lastMinute = minute;
+  }
+  scheduleTick();
+}
+
+function scheduleTick() {
+  clearTimeout(tickTimer);
+  if (document.hidden) return;
+  const delay = heroRefs ? 1000 - (Date.now() % 1000) + 10 : 60000 - (Date.now() % 60000) + 10;
+  tickTimer = setTimeout(tick, delay);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { clearTimeout(tickTimer); return; }
+  const now = new Date();
+  lastMinute = Math.floor(now.getTime() / 60000);
+  updateHero(now, true);
+  updateCards(now);
+  scheduleTick();
+});
+
+/* =====================================================================
+   TOAST
+   ===================================================================== */
+
+let toastTimer = null;
+function showToast(message, actionLabel, action) {
+  const t = $("toast");
+  t.textContent = "";
+  t.appendChild(el("span", "", message));
+  if (actionLabel && action) {
+    const btn = el("button", "", actionLabel);
+    btn.type = "button";
+    btn.addEventListener("click", () => { hideToast(); action(); });
+    t.appendChild(btn);
+  }
+  t.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 6000);
+}
+function hideToast() { $("toast").classList.add("hidden"); }
+
+/* =====================================================================
+   COMBOBOX (search dropdowns): mouse, touch and keyboard
+   ===================================================================== */
+
+function createCombobox(opts) {
+  const input = $(opts.inputId);
+  const list = $(opts.listId);
+  if (!input || !list) return null;
+
+  let items = [];
+  let active = -1;
+  let timer = null;
+
+  input.setAttribute("role", "combobox");
+  input.setAttribute("aria-autocomplete", "list");
+  input.setAttribute("aria-expanded", "false");
+  input.setAttribute("aria-controls", opts.listId);
+  list.setAttribute("role", "listbox");
+  list.setAttribute("aria-label", "Timezone suggestions");
+
+  // Keep focus in the input while tapping/clicking an option; selection happens on click,
+  // so scrolling the list on touch devices never selects anything by accident.
+  list.addEventListener("mousedown", (e) => e.preventDefault());
+
+  function close() {
+    clearTimeout(timer);
+    items = [];
+    active = -1;
+    list.textContent = "";
+    list.classList.add("hidden");
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
   }
 
-  if (isPm && h < 12) {
-    h += 12;
-  } else if (isAm && h === 12) {
-    h = 0;
+  function setActive(i) {
+    const nodes = list.querySelectorAll("[role=option]");
+    if (!nodes.length) return;
+    active = (i + nodes.length) % nodes.length;
+    nodes.forEach((n, idx) => n.setAttribute("aria-selected", String(idx === active)));
+    input.setAttribute("aria-activedescendant", nodes[active].id);
+    nodes[active].scrollIntoView({ block: "nearest" });
   }
 
-  return { hour: h, minute: m };
+  function choose(i) {
+    const item = items[i];
+    if (!item) return;
+    close();
+    opts.onSelect(item);
+  }
+
+  function open(query) {
+    items = searchTimezones(query);
+    list.textContent = "";
+    active = -1;
+    input.removeAttribute("aria-activedescendant");
+    if (!items.length) {
+      list.appendChild(el("div", "no-results", "No matching city or timezone"));
+    } else {
+      const now = new Date();
+      const frag = document.createDocumentFragment();
+      items.forEach((item, i) => {
+        const opt = el("div", "search-result-item");
+        opt.id = opts.listId + "-opt-" + i;
+        opt.setAttribute("role", "option");
+        opt.setAttribute("aria-selected", "false");
+        const main = el("span", "result-main");
+        main.appendChild(el("span", "result-label", item.label));
+        const abbr = getAbbreviation(now, item.zone);
+        const sub = fixedOffsetLabel(item.zone)
+          ? "Fixed offset · no daylight saving"
+          : (abbr ? abbr + " · " : "") + formatOffset(getOffsetMinutes(now, item.zone)) + " · " + item.zone.replace(/_/g, " ");
+        main.appendChild(el("span", "result-sub", sub));
+        opt.appendChild(main);
+        if (opts.markAdded && hasClock(item.zone)) opt.appendChild(el("span", "result-added", "Added"));
+        else opt.appendChild(el("span", "result-time", formatTime(now, item.zone)));
+        opt.addEventListener("click", () => choose(i));
+        frag.appendChild(opt);
+      });
+      list.appendChild(frag);
+    }
+    list.classList.remove("hidden");
+    input.setAttribute("aria-expanded", "true");
+  }
+
+  input.addEventListener("input", () => {
+    delete input.dataset.zone;
+    delete input.dataset.note;
+    if (opts.onInput) opts.onInput();
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (!q) { close(); return; }
+    timer = setTimeout(() => open(q), 60);
+  });
+
+  input.addEventListener("keydown", (e) => {
+    const isOpen = !list.classList.contains("hidden") && items.length > 0;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (!isOpen) { if (input.value.trim()) open(input.value.trim()); setActive(0); }
+      else setActive(active + 1);
+    } else if (e.key === "ArrowUp") {
+      if (isOpen) { e.preventDefault(); setActive(active - 1); }
+    } else if (e.key === "Enter") {
+      if (isOpen) { e.preventDefault(); choose(active >= 0 ? active : 0); }
+      else if (opts.onEnter) { e.preventDefault(); opts.onEnter(); }
+    } else if (e.key === "Escape") {
+      if (!list.classList.contains("hidden")) { e.preventDefault(); e.stopPropagation(); close(); }
+    }
+  });
+
+  input.addEventListener("focus", () => {
+    if (input.dataset.zone) input.select();
+    else if (input.value.trim()) open(input.value.trim());
+  });
+
+  input.addEventListener("blur", () => setTimeout(close, 120));
+
+  return { close };
+}
+
+/* =====================================================================
+   CONVERTER
+   ===================================================================== */
+
+function parseDateDMY(value) {
+  const invalid = { valid: false };
+  if (!value) return invalid;
+  const str = value.trim().replace(/[/.\s]+/g, "-");
+  let d, m, y, match;
+  if ((match = str.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/))) { d = +match[1]; m = +match[2]; y = +match[3]; }
+  else if ((match = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) { y = +match[1]; m = +match[2]; d = +match[3]; }
+  else if ((match = str.match(/^(\d{2})(\d{2})(\d{4})$/))) { d = +match[1]; m = +match[2]; y = +match[3]; }
+  else return invalid;
+  if (y < 1900 || y > 2100 || m < 1 || m > 12) return invalid;
+  const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  if (d < 1 || d > daysInMonth) return invalid;
+  return { valid: true, day: d, month: m, year: y };
+}
+
+function formatDMY(day, month, year) { return pad2(day) + "-" + pad2(month) + "-" + year; }
+
+/** Accepts "8", "8:30", "0830", "18:30", "8:30pm", "8:30 PM". Returns null if invalid. */
+function parseTimeInput(value, ampmVal) {
+  const s = (value || "").trim().toUpperCase().replace(/\./g, "");
+  const m = s.match(/^(\d{1,2})(?::?(\d{2}))?\s*(AM|PM|A|P)?$/);
+  if (!m) return null;
+  let h = +m[1];
+  const min = m[2] ? +m[2] : 0;
+  if (h > 23 || min > 59) return null;
+  const explicit = m[3] ? (m[3][0] === "P" ? "PM" : "AM") : null;
+  if (explicit) {
+    if (h < 1 || h > 12) return null;
+  } else if (h === 0 || h >= 13) {
+    return { hour: h, minute: min };
+  }
+  const period = explicit || (ampmVal === "AM" ? "AM" : "PM");
+  if (period === "PM" && h < 12) h += 12;
+  if (period === "AM" && h === 12) h = 0;
+  return { hour: h, minute: min };
+}
+
+function setTimeFields(hour24, minute) {
+  const h12 = hour24 % 12 || 12;
+  $("convTime").value = pad2(h12) + ":" + pad2(minute);
+  $("convAmpm").value = hour24 >= 12 ? "PM" : "AM";
+}
+
+/** Resolve a converter input to a zone; never trusts raw text for display. */
+function readZone(input) {
+  const val = input.value.trim();
+  if (!val) return { zone: "" };
+  if (input.dataset.zone && zoneSupported(input.dataset.zone)) return { zone: input.dataset.zone, note: input.dataset.note || "" };
+  const key = normalizeAbbrQuery(val);
+  let zone = "", note = "";
+  if (ABBR_MAP[key] && zoneSupported(resolveZone(ABBR_MAP[key]))) {
+    zone = resolveZone(ABBR_MAP[key]);
+    note = AMBIGUOUS_ABBRS[key] || "";
+  } else {
+    const best = searchTimezones(val, 1)[0];
+    if (best) zone = best.zone;
+  }
+  if (zone) {
+    input.dataset.zone = zone;
+    if (note) input.dataset.note = note;
+  }
+  return { zone, note };
 }
 
 function setNow() {
-  var dateInput = document.getElementById("convDate");
-  var timeInput = document.getElementById("convTime");
-  var ampmSelect = document.getElementById("convAmpm");
-  if (!dateInput || !timeInput) return;
-
-  var now = new Date();
-  var dd = String(now.getDate()).padStart(2, "0");
-  var mm = String(now.getMonth() + 1).padStart(2, "0");
-  var yyyy = now.getFullYear();
-  dateInput.value = dd + "-" + mm + "-" + yyyy;
-
-  var hours24 = now.getHours();
-  var minutes = String(now.getMinutes()).padStart(2, "0");
-  var isPm = hours24 >= 12;
-  var hours12 = hours24 % 12;
-  if (hours12 === 0) hours12 = 12;
-  var hh12 = String(hours12).padStart(2, "0");
-
-  timeInput.value = hh12 + ":" + minutes;
-  if (ampmSelect) {
-    ampmSelect.value = isPm ? "PM" : "AM";
-  }
+  const from = readZone($("fromTzInput")).zone || localZone || "UTC";
+  const p = getZoneParts(new Date(), from);
+  $("convDate").value = formatDMY(p.day, p.month, p.year);
+  $("convDate").removeAttribute("aria-invalid");
+  $("convTime").removeAttribute("aria-invalid");
+  setTimeFields(p.hour, p.minute);
 }
 
-const ABBR_MAP = {
-  "IST": "Asia/Kolkata",
-  "JST": "Asia/Tokyo",
-  "PST": "America/Los_Angeles",
-  "PDT": "America/Los_Angeles",
-  "EST": "America/New_York",
-  "EDT": "America/New_York",
-  "CST": "America/Chicago",
-  "CDT": "America/Chicago",
-  "MST": "America/Denver",
-  "MDT": "America/Denver",
-  "AKST": "America/Anchorage",
-  "AKDT": "America/Anchorage",
-  "HST": "Pacific/Honolulu",
-  "CET": "Europe/Berlin",
-  "CEST": "Europe/Berlin",
-  "EET": "Africa/Cairo",
-  "EEST": "Africa/Cairo",
-  "AEST": "Australia/Sydney",
-  "AEDT": "Australia/Sydney",
-  "ACST": "Australia/Adelaide",
-  "ACDT": "Australia/Adelaide",
-  "AWST": "Australia/Perth",
-  "KST": "Asia/Seoul",
-  "SGT": "Asia/Singapore",
-  "HKT": "Asia/Hong_Kong",
-  "GST": "Asia/Dubai",
-  "AST": "Asia/Dubai",
-  "BRT": "America/Sao_Paulo",
-  "NZST": "Pacific/Auckland",
-  "NZDT": "Pacific/Auckland",
-  "SAST": "Africa/Johannesburg",
-  "ART": "America/Argentina/Buenos_Aires",
-  "PKT": "Asia/Karachi",
-  "BST": "Asia/Dhaka",
-  "NPT": "Asia/Kathmandu",
-  "UTC": "UTC",
-  "GMT": "Etc/GMT",
-  "CST CHINA": "Asia/Shanghai",
-  "CST (CHINA)": "Asia/Shanghai",
-  "MSK": "Europe/Moscow",
-  "SAMT": "Europe/Samara",
-  "YEKT": "Asia/Yekaterinburg",
-  "OMST": "Asia/Omsk",
-  "KRAT": "Asia/Krasnoyarsk",
-  "IRKT": "Asia/Irkutsk",
-  "YAKT": "Asia/Yakutsk",
-  "VLAT": "Asia/Vladivostok",
-  "MAGT": "Asia/Magadan",
-  "PETT": "Asia/Kamchatka"
-};
-
-function getOrResolveZone(inputEl) {
-  if (!inputEl) return "";
-  var val = (inputEl.value || "").trim();
-  if (!val) return "";
-
-  var upper = val.toUpperCase();
-  if (ABBR_MAP[upper]) {
-    var mappedZone = resolveZone(ABBR_MAP[upper]);
-    if (zoneSupported(mappedZone)) {
-      inputEl.setAttribute("data-zone", mappedZone);
-      return mappedZone;
-    }
-  }
-
-  var currentAttr = inputEl.getAttribute("data-zone") || "";
-  if (currentAttr && zoneSupported(currentAttr)) {
-    return currentAttr;
-  }
-
-  var matches = searchTimezones(val);
-  if (matches.length > 0) {
-    var zone = matches[0].zone;
-    inputEl.setAttribute("data-zone", zone);
-    return zone;
-  }
-  return "";
+function showConvError(message) {
+  const out = $("convResult");
+  out.textContent = "";
+  out.classList.remove("stale");
+  out.appendChild(el("p", "conv-error", message));
+  out.classList.remove("hidden");
 }
 
-function doConvert() {
-  var fromTz = document.getElementById("fromTzInput");
-  var toTz = document.getElementById("toTzInput");
-  var dateEl = document.getElementById("convDate");
-  var timeEl = document.getElementById("convTime");
-  var ampmEl = document.getElementById("convAmpm");
-  var resultEl = document.getElementById("convResult");
+function buildResultCard(label, date, zone) {
+  const card = el("div", "conv-result-card");
+  card.appendChild(el("div", "conv-label", label));
+  card.appendChild(el("div", "conv-time", formatTime(date, zone)));
+  card.appendChild(el("div", "conv-date", fmt(zone, "date").format(date)));
+  const abbr = getAbbreviation(date, zone);
+  card.appendChild(el("div", "conv-offset", (abbr ? abbr + " · " : "") + formatOffset(getOffsetMinutes(date, zone))));
+  return card;
+}
 
-  if (!fromTz || !toTz || !dateEl || !timeEl || !resultEl) return;
+/** silent=true: used for live conversion, never shows validation errors. */
+function doConvert(silent) {
+  const fromInput = $("fromTzInput"), toInput = $("toTzInput");
+  const dateEl = $("convDate"), timeEl = $("convTime");
+  const out = $("convResult");
 
-  var fromZone = getOrResolveZone(fromTz);
-  var toZone = getOrResolveZone(toTz);
-  if (!fromZone || !toZone) {
-    resultEl.innerHTML = "<p class=\"no-results\">Please select or type valid timezones for both fields to convert.</p>";
-    showEl(resultEl);
+  const from = readZone(fromInput), to = readZone(toInput);
+  if (!from.zone || !to.zone) {
+    if (!silent) {
+      showConvError(!fromInput.value.trim() || !toInput.value.trim()
+        ? "Choose a timezone for both From and To."
+        : "Couldn't find that timezone. Try a city name like “Tokyo” or an abbreviation like “PST”.");
+    } else if (!out.classList.contains("hidden")) out.classList.add("stale");
     return;
   }
 
-  if (!dateEl.value.trim() || !timeEl.value.trim()) {
-    setNow();
-  }
+  if (!dateEl.value.trim() || !timeEl.value.trim()) setNow();
 
-  var parsedDate = parseDateDMY(dateEl.value);
-  if (!parsedDate.valid) {
-    resultEl.innerHTML = "<p class=\"no-results\">Invalid date. Use DD-MM-YYYY format.</p>";
-    showEl(resultEl);
+  const date = parseDateDMY(dateEl.value);
+  const time = parseTimeInput(timeEl.value, $("convAmpm").value);
+  dateEl.setAttribute("aria-invalid", String(!date.valid));
+  timeEl.setAttribute("aria-invalid", String(!time));
+  if (!date.valid || !time) {
+    if (!silent) showConvError(!date.valid ? "Enter a real date as DD-MM-YYYY (e.g. 24-12-2026)." : "Enter a time like 8:30, 08:30 PM or 20:30.");
+    else if (!out.classList.contains("hidden")) out.classList.add("stale");
     return;
   }
+  dateEl.removeAttribute("aria-invalid");
+  timeEl.removeAttribute("aria-invalid");
 
-  var ampmVal = ampmEl ? ampmEl.value : "";
-  var parsedTime = parseTimeInput(timeEl.value, ampmVal);
+  const instant = createDateForZone(date.day, date.month, date.year, time.hour, time.minute, from.zone);
 
-  var fromDate = createDateForZone(parsedDate.day, parsedDate.month, parsedDate.year, parsedTime.hour, parsedTime.minute, fromZone);
-  var toDate = new Date(fromDate.getTime());
+  out.textContent = "";
+  out.classList.remove("stale");
+  const grid = el("div", "conv-result-grid");
+  const arrow = el("div", "conv-arrow");
+  arrow.appendChild(icon("arrow-right"));
+  const fromLabel = getZoneLabel(from.zone), toLabel = getZoneLabel(to.zone);
+  grid.append(buildResultCard(fromLabel, instant, from.zone), arrow, buildResultCard(toLabel, instant, to.zone));
+  out.appendChild(grid);
 
-  var fromLabel = getDisplayLabelForInput(fromTz, fromZone);
-  var toLabel = getDisplayLabelForInput(toTz, toZone);
-  var fromTimeStr = formatTime(fromDate, fromZone);
-  var fromDateStr = formatDateDisplay(fromDate, fromZone);
-  var fromOffset = getUTCOffset(fromDate, fromZone);
-  var toTimeStr = formatTime(toDate, toZone);
-  var toDateStr = formatDateDisplay(toDate, toZone);
-  var toOffset = getUTCOffset(toDate, toZone);
-
-  var fromDay = formatDateDisplay(fromDate, fromZone);
-  var toDay = formatDateDisplay(toDate, toZone);
-  var dayDiff = "";
-  if (fromDay !== toDay) {
-    var fParts = new Intl.DateTimeFormat("en-CA", { timeZone: fromZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(fromDate);
-    var tParts = new Intl.DateTimeFormat("en-CA", { timeZone: toZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(toDate);
-    var fMs = new Date(fParts + "T00:00:00").getTime();
-    var tMs = new Date(tParts + "T00:00:00").getTime();
-    var diffDays = Math.round((tMs - fMs) / 86400000);
-    if (diffDays > 0) dayDiff = "+" + diffDays + " day" + (diffDays > 1 ? "s" : "");
-    else if (diffDays < 0) dayDiff = diffDays + " day" + (diffDays < -1 ? "s" : "");
+  // Summary line: hour difference and day change.
+  const diffMin = getOffsetMinutes(instant, to.zone) - getOffsetMinutes(instant, from.zone);
+  const fp = getZoneParts(instant, from.zone), tp = getZoneParts(instant, to.zone);
+  const dayDiff = Math.round((Date.UTC(tp.year, tp.month - 1, tp.day) - Date.UTC(fp.year, fp.month - 1, fp.day)) / 86400000);
+  const summary = el("p", "conv-diff");
+  if (diffMin === 0) {
+    summary.textContent = toLabel + " is on the same time as " + fromLabel + ".";
+  } else {
+    summary.append(document.createTextNode(toLabel + " is "));
+    summary.appendChild(el("strong", "", formatDuration(diffMin) + (diffMin > 0 ? " ahead of " : " behind ")));
+    summary.append(document.createTextNode(fromLabel + (dayDiff ? " (" + (dayDiff > 0 ? "next day" : "previous day") + ")" : "") + "."));
   }
+  out.appendChild(summary);
 
-  resultEl.innerHTML =
-    '<div class="conv-result-grid">' +
-      '<div class="conv-result-card">' +
-        '<div class="conv-label">' + fromLabel + '</div>' +
-        '<div class="conv-time">' + fromTimeStr + '</div>' +
-        '<div class="conv-date">' + fromDateStr + '</div>' +
-        '<div class="conv-offset">' + fromOffset + '</div>' +
-      '</div>' +
-      '<div class="conv-arrow">→</div>' +
-      '<div class="conv-result-card">' +
-        '<div class="conv-label">' + toLabel + '</div>' +
-        '<div class="conv-time">' + toTimeStr + '</div>' +
-        '<div class="conv-date">' + toDateStr + '</div>' +
-        '<div class="conv-offset">' + toOffset + '</div>' +
-      '</div>' +
-    '</div>' +
-    (dayDiff ? '<div class="conv-diff">' + dayDiff + '</div>' : '');
-  showEl(resultEl);
+  [from.note, to.note].filter(Boolean).forEach((n) => out.appendChild(el("p", "conv-note", n)));
+  out.classList.remove("hidden");
 }
+
+let liveTimer = null;
+function liveConvert(delay) {
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(() => doConvert(true), delay || 0);
+}
+
+/* =====================================================================
+   DATE PICKER
+   ===================================================================== */
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const dp = { monthSelect: null, yearSelect: null, grid: null };
 
 function buildDatePicker() {
-  var picker = document.getElementById("datePicker");
-  if (!picker) return;
+  const picker = $("datePicker");
+  picker.textContent = "";
 
-  picker.innerHTML = "";
+  const header = el("div", "date-picker-header");
+  const prev = el("button", "dp-nav"); prev.type = "button"; prev.setAttribute("aria-label", "Previous month"); prev.appendChild(icon("chevron-left"));
+  const next = el("button", "dp-nav"); next.type = "button"; next.setAttribute("aria-label", "Next month"); next.appendChild(icon("chevron-right"));
 
-  var header = document.createElement("div");
-  header.className = "date-picker-header";
+  dp.monthSelect = el("select"); dp.monthSelect.setAttribute("aria-label", "Month");
+  MONTHS.forEach((name, i) => { const o = el("option", "", name); o.value = i; dp.monthSelect.appendChild(o); });
+  dp.yearSelect = el("select"); dp.yearSelect.setAttribute("aria-label", "Year");
+  for (let y = 1900; y <= 2100; y++) { const o = el("option", "", y); o.value = y; dp.yearSelect.appendChild(o); }
+  header.append(prev, dp.monthSelect, dp.yearSelect, next);
 
-  var monthSelect = document.createElement("select");
-  monthSelect.setAttribute("aria-label", "Month");
-  var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-  for (var m = 0; m < months.length; m++) {
-    var opt = document.createElement("option");
-    opt.value = m;
-    opt.textContent = months[m];
-    monthSelect.appendChild(opt);
-  }
+  const weekdays = el("div", "date-picker-weekdays");
+  weekdays.setAttribute("aria-hidden", "true");
+  ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].forEach((d) => weekdays.appendChild(el("span", "", d)));
 
-  var yearSelect = document.createElement("select");
-  yearSelect.setAttribute("aria-label", "Year");
-  var currentYear = new Date().getFullYear();
-  for (var y = currentYear - 10; y <= currentYear + 10; y++) {
-    var yopt = document.createElement("option");
-    yopt.value = y;
-    yopt.textContent = y;
-    yearSelect.appendChild(yopt);
-  }
+  dp.grid = el("div", "date-picker-days");
 
-  header.appendChild(monthSelect);
-  header.appendChild(yearSelect);
+  const footer = el("div", "date-picker-footer");
+  const todayBtn = el("button", "", "Today"); todayBtn.type = "button";
+  const closeBtn = el("button", "", "Close"); closeBtn.type = "button";
+  footer.append(todayBtn, closeBtn);
 
-  var weekdays = document.createElement("div");
-  weekdays.className = "date-picker-weekdays";
-  var dayHeaders = ["Su","Mo","Tu","We","Th","Fr","Sa"];
-  for (var dh = 0; dh < dayHeaders.length; dh++) {
-    var dhEl = document.createElement("span");
-    dhEl.textContent = dayHeaders[dh];
-    weekdays.appendChild(dhEl);
-  }
+  picker.append(header, weekdays, dp.grid, footer);
 
-  var daysGrid = document.createElement("div");
-  daysGrid.className = "date-picker-days";
-
-  function renderCalendar() {
-    daysGrid.innerHTML = "";
-    var month = parseInt(monthSelect.value, 10);
-    var year = parseInt(yearSelect.value, 10);
-    var firstDay = new Date(year, month, 1).getDay();
-    var daysInMonth = new Date(year, month + 1, 0).getDate();
-    var today = new Date();
-
-    var selected = parseDateDMY((document.getElementById("convDate") || {}).value || "");
-
-    for (var d = 0; d < firstDay; d++) {
-      var emptyBtn = document.createElement("button");
-      emptyBtn.type = "button";
-      emptyBtn.disabled = true;
-      emptyBtn.textContent = "";
-      daysGrid.appendChild(emptyBtn);
-    }
-
-    for (var day = 1; day <= daysInMonth; day++) {
-      var cell = document.createElement("button");
-      cell.type = "button";
-      cell.textContent = day;
-      if (day === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
-        cell.classList.add("today");
-      }
-      if (selected.valid && selected.day === day && selected.month === month + 1 && selected.year === year) {
-        cell.classList.add("selected");
-      }
-      (function(dVal, mon, yr) {
-        cell.addEventListener("mousedown", function(e) {
-          e.preventDefault();
-          var dateInput = document.getElementById("convDate");
-          if (dateInput) {
-            dateInput.value = String(dVal).padStart(2, "0") + "-" + String(mon + 1).padStart(2, "0") + "-" + yr;
-          }
-          hideEl(picker);
-        });
-      })(day, month, year);
-      daysGrid.appendChild(cell);
-    }
-  }
-
-  monthSelect.addEventListener("change", renderCalendar);
-  yearSelect.addEventListener("change", renderCalendar);
-
-  picker.appendChild(header);
-  picker.appendChild(weekdays);
-  picker.appendChild(daysGrid);
-
-  var footer = document.createElement("div");
-  footer.className = "date-picker-footer";
-
-  var todayBtn = document.createElement("button");
-  todayBtn.type = "button";
-  todayBtn.textContent = "Today";
-  todayBtn.addEventListener("mousedown", function(e) {
-    e.preventDefault();
-    var now = new Date();
-    monthSelect.value = String(now.getMonth());
-    yearSelect.value = String(now.getFullYear());
+  const shift = (delta) => {
+    let m = +dp.monthSelect.value + delta, y = +dp.yearSelect.value;
+    if (m < 0) { m = 11; y--; } else if (m > 11) { m = 0; y++; }
+    if (y < 1900 || y > 2100) return;
+    dp.monthSelect.value = m; dp.yearSelect.value = y;
     renderCalendar();
-    var di = document.getElementById("convDate");
-    if (di) {
-      di.value = String(now.getDate()).padStart(2, "0") + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + now.getFullYear();
-    }
-    hideEl(picker);
+  };
+  prev.addEventListener("click", () => shift(-1));
+  next.addEventListener("click", () => shift(1));
+  dp.monthSelect.addEventListener("change", () => renderCalendar());
+  dp.yearSelect.addEventListener("change", () => renderCalendar());
+  todayBtn.addEventListener("click", () => {
+    const now = new Date();
+    pickDate(now.getDate(), now.getMonth() + 1, now.getFullYear());
   });
+  closeBtn.addEventListener("click", () => closeDatePicker(true));
 
-  var closeBtn = document.createElement("button");
-  closeBtn.type = "button";
-  closeBtn.textContent = "Close";
-  closeBtn.addEventListener("mousedown", function(e) {
+  // Arrow-key navigation between days.
+  dp.grid.addEventListener("keydown", (e) => {
+    const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+    if (!(e.key in moves) || !e.target.dataset.day) return;
     e.preventDefault();
-    hideEl(picker);
+    const day = +e.target.dataset.day + moves[e.key];
+    const btn = dp.grid.querySelector('[data-day="' + day + '"]');
+    if (btn) btn.focus();
+    else { shift(moves[e.key] > 0 ? 1 : -1); focusDay(moves[e.key] > 0 ? 1 : 31); }
   });
+}
 
-  footer.appendChild(todayBtn);
-  footer.appendChild(closeBtn);
-  picker.appendChild(footer);
+function focusDay(day) {
+  const btns = dp.grid.querySelectorAll("[data-day]");
+  const target = dp.grid.querySelector('[data-day="' + day + '"]') || btns[btns.length - 1];
+  if (target) target.focus();
+}
 
-  var now = new Date();
-  var parsedDate = parseDateDMY((document.getElementById("convDate") || {}).value || "");
-  if (parsedDate.valid) {
-    monthSelect.value = String(parsedDate.month - 1);
-    yearSelect.value = String(parsedDate.year);
-  } else {
-    monthSelect.value = String(now.getMonth());
-    yearSelect.value = String(now.getFullYear());
+function renderCalendar() {
+  dp.grid.textContent = "";
+  const month = +dp.monthSelect.value, year = +dp.yearSelect.value;
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const today = new Date();
+  const selected = parseDateDMY($("convDate").value);
+
+  for (let i = 0; i < firstDay; i++) dp.grid.appendChild(el("span"));
+  for (let day = 1; day <= daysInMonth; day++) {
+    const btn = el("button", "", day);
+    btn.type = "button";
+    btn.dataset.day = day;
+    btn.setAttribute("aria-label", day + " " + MONTHS[month] + " " + year);
+    if (day === today.getDate() && month === today.getMonth() && year === today.getFullYear()) btn.setAttribute("aria-current", "date");
+    if (selected.valid && selected.day === day && selected.month === month + 1 && selected.year === year) btn.setAttribute("aria-pressed", "true");
+    btn.addEventListener("click", () => pickDate(day, month + 1, year));
+    dp.grid.appendChild(btn);
   }
+}
+
+function pickDate(day, month, year) {
+  $("convDate").value = formatDMY(day, month, year);
+  $("convDate").removeAttribute("aria-invalid");
+  closeDatePicker(true);
+  liveConvert();
+}
+
+function openDatePicker() {
+  const parsed = parseDateDMY($("convDate").value);
+  const now = new Date();
+  dp.monthSelect.value = parsed.valid ? parsed.month - 1 : now.getMonth();
+  dp.yearSelect.value = parsed.valid ? parsed.year : now.getFullYear();
   renderCalendar();
+  $("datePicker").classList.remove("hidden");
+  $("datePickerBtn").setAttribute("aria-expanded", "true");
+  const target = dp.grid.querySelector('[aria-pressed="true"]') || dp.grid.querySelector('[aria-current="date"]') || dp.grid.querySelector("[data-day]");
+  if (target) target.focus();
 }
 
-function enrichMatches(matches, opts) {
-  var showTime = opts && opts.showTime;
-  var markAdded = opts && opts.markAdded;
-  var now = showTime ? new Date() : null;
-  for (var i = 0; i < matches.length; i++) {
-    if (showTime) matches[i].time = formatTime(now, matches[i].zone);
-    if (markAdded) {
-      matches[i].alreadyAdded = isDefaultClock(matches[i].zone) || isUserClock(matches[i].zone);
-    }
+function closeDatePicker(restoreFocus) {
+  const picker = $("datePicker");
+  if (picker.classList.contains("hidden")) return;
+  picker.classList.add("hidden");
+  $("datePickerBtn").setAttribute("aria-expanded", "false");
+  if (restoreFocus) $("datePickerBtn").focus();
+}
+
+/* =====================================================================
+   THEMES
+   ===================================================================== */
+
+const root = document.documentElement;
+
+function currentMode() { return root.classList.contains("light") ? "light" : "dark"; }
+
+function isValidTheme(slug, mode) {
+  return THEMES.some((t) => t.slug === slug && t.group.toLowerCase() === mode);
+}
+
+function applyTheme(mode) {
+  const key = mode === "light" ? STORE.lightTheme : STORE.darkTheme;
+  let slug = store.get(key) || "";
+  if (!isValidTheme(slug, mode)) slug = "";
+  Array.from(root.classList).forEach((c) => { if (c === "light" || c.indexOf("theme-") === 0) root.classList.remove(c); });
+  if (mode === "light") root.classList.add("light");
+  if (slug) root.classList.add(slug);
+
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", getComputedStyle(root).getPropertyValue("--bg-start").trim() || "#0f0f1a");
+  const toggle = $("toggleTheme");
+  if (toggle) toggle.setAttribute("aria-label", mode === "light" ? "Switch to dark mode" : "Switch to light mode");
+  syncThemePanel();
+}
+
+function setThemeMode(mode) {
+  store.set(STORE.mode, mode);
+  applyTheme(mode);
+}
+
+function setTheme(slug, group) {
+  const mode = group.toLowerCase() === "light" ? "light" : "dark";
+  store.set(mode === "light" ? STORE.lightTheme : STORE.darkTheme, slug);
+  setThemeMode(mode);
+}
+
+function buildThemePanel() {
+  const panel = $("themeSwitcherPanel");
+  panel.textContent = "";
+  ["Dark", "Light"].forEach((group) => {
+    panel.appendChild(el("div", "theme-group-label", group));
+    THEMES.filter((t) => t.group === group).forEach((theme) => {
+      const btn = el("button", "theme-option");
+      btn.type = "button";
+      btn.dataset.slug = theme.slug;
+      btn.dataset.group = group;
+      const sw = el("span", "theme-swatch");
+      sw.setAttribute("aria-hidden", "true");
+      theme.swatch.forEach((c) => { const dot = el("span"); dot.style.backgroundColor = c; sw.appendChild(dot); });
+      btn.append(sw, el("span", "theme-option-name", theme.name));
+      btn.addEventListener("click", () => setTheme(theme.slug, group));
+      panel.appendChild(btn);
+    });
+  });
+  syncThemePanel();
+}
+
+function syncThemePanel() {
+  const mode = currentMode();
+  const slug = Array.from(root.classList).find((c) => c.indexOf("theme-") === 0) || "";
+  document.querySelectorAll("#themeSwitcherPanel .theme-option").forEach((b) => {
+    b.setAttribute("aria-pressed", String(b.dataset.group.toLowerCase() === mode && b.dataset.slug === slug));
+  });
+}
+
+function toggleThemePanel(open) {
+  const panel = $("themeSwitcherPanel"), btn = $("themeSwitcherBtn");
+  const show = open === undefined ? panel.classList.contains("hidden") : open;
+  panel.classList.toggle("hidden", !show);
+  btn.setAttribute("aria-expanded", String(show));
+  if (show) {
+    const activeOpt = panel.querySelector('[aria-pressed="true"]') || panel.querySelector(".theme-option");
+    if (activeOpt) activeOpt.focus();
   }
-  return matches;
 }
 
-function setupSearch(inputId, resultsId, onSelect, opts) {
-  var input = document.getElementById(inputId);
-  var results = document.getElementById(resultsId);
-  if (!input || !results) return;
+/* =====================================================================
+   INFO MODAL
+   ===================================================================== */
 
-  var debounceTimer = null;
-  var showTime = !!(opts && opts.showTime);
-
-  function openResults(val) {
-    var matches = enrichMatches(searchTimezones(val), opts);
-    renderDropdown(results, matches, function(zone) {
-      input.value = getZoneLabel(zone);
-      input.setAttribute("data-zone", zone);
-      if (onSelect) onSelect(zone);
-    }, { showTime: showTime });
-  }
-
-  input.addEventListener("input", function() {
-    clearTimeout(debounceTimer);
-    var val = input.value.trim();
-    if (!val) {
-      hideDropdown(results);
-      return;
-    }
-    debounceTimer = setTimeout(function() { openResults(val); }, 150);
-  });
-
-  input.addEventListener("focus", function() {
-    var val = input.value.trim();
-    if (val) openResults(val);
-  });
-
-  input.addEventListener("blur", function() {
-    setTimeout(function() { hideDropdown(results); }, 180);
-  });
-
-  document.addEventListener("click", function(e) {
-    if (!input.contains(e.target) && !results.contains(e.target)) {
-      hideDropdown(results);
-    }
-  });
-}
-
-function updateThemeToggleIcon() {
-  var toggleTheme = document.getElementById("toggleTheme");
-  if (!toggleTheme) return;
-  toggleTheme.textContent = document.body.classList.contains("light") ? "☀️" : "🌙";
-}
-
-function findClockCard(zone) {
-  var resolved = resolveZone(zone);
-  var cards = document.querySelectorAll(".clock[data-zone]");
-  for (var i = 0; i < cards.length; i++) {
-    var z = cards[i].getAttribute("data-zone");
-    if (z === zone || resolveZone(z) === resolved) return cards[i];
-  }
-  return null;
-}
+let modalOpener = null;
 
 function renderInfoModal(filterText) {
-  var body = document.getElementById("infoModalBody");
-  if (!body) return;
-  body.innerHTML = "";
+  const body = $("infoModalBody");
+  body.textContent = "";
+  const q = (filterText || "").toLowerCase().trim();
+  const matches = TZ_REFERENCE.filter((r) => !q ||
+    r.abbr.toLowerCase().includes(q) || r.name.toLowerCase().includes(q) ||
+    r.country.toLowerCase().includes(q) || r.cities.some((c) => c.toLowerCase().includes(q)));
 
-  var query = (filterText || "").toLowerCase().trim();
-  var filtered = TZ_REFERENCE.filter(function(item) {
-    if (!query) return true;
-    var matchAbbr = item.abbr.toLowerCase().indexOf(query) !== -1;
-    var matchName = item.name.toLowerCase().indexOf(query) !== -1;
-    var matchCountry = item.country.toLowerCase().indexOf(query) !== -1;
-    var matchCities = item.cities.some(function(c) { return c.toLowerCase().indexOf(query) !== -1; });
-    return matchAbbr || matchName || matchCountry || matchCities;
-  });
-
-  if (filtered.length === 0) {
-    body.innerHTML = '<p class="no-results">No matching timezone, country, or city found.</p>';
+  if (!matches.length) {
+    body.appendChild(el("p", "no-results", "No matching timezone, country or city."));
     return;
   }
-
-  var grid = document.createElement("div");
-  grid.className = "info-guide-grid";
-
-  for (var i = 0; i < filtered.length; i++) {
-    var ref = filtered[i];
-    var card = document.createElement("div");
-    card.className = "info-guide-card";
-
-    var topRow = document.createElement("div");
-    topRow.className = "info-guide-header";
-
-    var abbrSpan = document.createElement("span");
-    abbrSpan.className = "info-guide-abbr";
-    abbrSpan.textContent = ref.abbr;
-
-    var offsetSpan = document.createElement("span");
-    offsetSpan.className = "info-guide-offset";
-    offsetSpan.textContent = ref.offset;
-
-    topRow.appendChild(abbrSpan);
-    topRow.appendChild(offsetSpan);
-
-    var nameDiv = document.createElement("div");
-    nameDiv.className = "info-guide-name";
-    nameDiv.textContent = ref.name;
-
-    var countryDiv = document.createElement("div");
-    countryDiv.className = "info-guide-country";
-    countryDiv.textContent = ref.country;
-
-    var citiesWrap = document.createElement("div");
-    citiesWrap.className = "info-guide-cities";
-
-    for (var c = 0; c < ref.cities.length; c++) {
-      var cityName = ref.cities[c];
-      var cityBtn = document.createElement("button");
-      cityBtn.type = "button";
-      cityBtn.className = "city-pill";
-      cityBtn.textContent = cityName;
-      cityBtn.title = "Search " + cityName + " live clock";
-      (function(name) {
-        cityBtn.addEventListener("click", function() {
-          var overlay = document.getElementById("infoModalOverlay");
-          if (overlay) hideEl(overlay);
-          var searchInput = document.getElementById("searchInput");
-          if (searchInput) {
-            searchInput.value = name;
-            searchInput.focus();
-            var matches = searchTimezones(name);
-            if (matches.length > 0) {
-              var zone = matches[0].zone;
-              if (isDefaultClock(zone) || isUserClock(zone)) {
-                var existing = findClockCard(zone);
-                if (existing) {
-                  existing.classList.add("highlight");
-                  existing.scrollIntoView({ behavior: "smooth", block: "center" });
-                  setTimeout(function() { existing.classList.remove("highlight"); }, 1500);
-                }
-              } else {
-                if (addUserClock(zone, matches[0].label)) {
-                  renderClocks();
-                }
-              }
-            }
-          }
-        });
-      })(cityName);
-      citiesWrap.appendChild(cityBtn);
+  const grid = el("div", "info-guide-grid");
+  for (const ref of matches) {
+    const card = el("div", "info-guide-card");
+    const head = el("div", "info-guide-header");
+    head.append(el("span", "info-guide-abbr", ref.abbr), el("span", "info-guide-offset", ref.offset));
+    const cities = el("div", "info-guide-cities");
+    for (const city of ref.cities) {
+      const pill = el("button", "city-pill", city);
+      pill.type = "button";
+      pill.title = "Add " + city + " clock";
+      pill.addEventListener("click", () => {
+        closeInfoModal(false);
+        const zone = resolveZone(ref.zone);
+        if (hasClock(zone)) highlightCard(findCard(zone));
+        else addClock(zone, city);
+      });
+      cities.appendChild(pill);
     }
-
-    card.appendChild(topRow);
-    card.appendChild(nameDiv);
-    card.appendChild(countryDiv);
-    card.appendChild(citiesWrap);
+    card.append(head, el("div", "info-guide-name", ref.name), el("div", "info-guide-country", ref.country), cities);
     grid.appendChild(card);
   }
-
   body.appendChild(grid);
 }
 
-function initInfoModal() {
-  var infoBtn = document.getElementById("infoBtn");
-  var overlay = document.getElementById("infoModalOverlay");
-  var closeBtn = document.getElementById("closeInfoModal");
-  var searchInput = document.getElementById("infoSearchInput");
-
-  if (!infoBtn || !overlay) return;
-
-  function openModal() {
-    renderInfoModal(searchInput ? searchInput.value : "");
-    showEl(overlay);
-    if (searchInput) searchInput.focus();
-  }
-
-  function closeModal() {
-    hideEl(overlay);
-  }
-
-  infoBtn.addEventListener("click", openModal);
-  if (closeBtn) closeBtn.addEventListener("click", closeModal);
-
-  overlay.addEventListener("click", function(e) {
-    if (e.target === overlay) closeModal();
-  });
-
-  document.addEventListener("keydown", function(e) {
-    if (e.key === "Escape" && !overlay.classList.contains("hidden")) {
-      closeModal();
-    }
-  });
-
-  if (searchInput) {
-    searchInput.addEventListener("input", function() {
-      renderInfoModal(searchInput.value);
-    });
-  }
+function openInfoModal() {
+  modalOpener = document.activeElement;
+  renderInfoModal($("infoSearchInput").value);
+  $("infoModalOverlay").classList.remove("hidden");
+  root.classList.add("modal-open");
+  $("infoSearchInput").focus();
 }
 
-function init() {
-  initTheme();
-  updateThemeToggleIcon();
-  renderClocks();
+function closeInfoModal(restoreFocus) {
+  const overlay = $("infoModalOverlay");
+  if (overlay.classList.contains("hidden")) return;
+  overlay.classList.add("hidden");
+  root.classList.remove("modal-open");
+  if (restoreFocus !== false && modalOpener && modalOpener.focus) modalOpener.focus();
+}
+
+function trapFocus(e) {
+  if (e.key !== "Tab") return;
+  const focusables = $("infoModal").querySelectorAll("button, input, [tabindex]:not([tabindex='-1'])");
+  if (!focusables.length) return;
+  const first = focusables[0], last = focusables[focusables.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+
+/* =====================================================================
+   INIT
+   ===================================================================== */
+
+function initConverter() {
+  const fromInput = $("fromTzInput"), toInput = $("toTzInput");
+  const timeEl = $("convTime"), dateEl = $("convDate");
+
+  const onZonePicked = (input) => (item) => {
+    input.value = item.label;
+    input.dataset.zone = item.zone;
+    delete input.dataset.note;
+    liveConvert();
+  };
+  createCombobox({ inputId: "fromTzInput", listId: "fromResults", onSelect: onZonePicked(fromInput), onInput: () => liveConvert(400), onEnter: () => doConvert(false) });
+  createCombobox({ inputId: "toTzInput", listId: "toResults", onSelect: onZonePicked(toInput), onInput: () => liveConvert(400), onEnter: () => doConvert(false) });
+
+  if (localZone) {
+    fromInput.value = getZoneLabel(localZone);
+    fromInput.dataset.zone = localZone;
+  }
+
+  $("swapTz").addEventListener("click", () => {
+    const a = { v: fromInput.value, z: fromInput.dataset.zone, n: fromInput.dataset.note };
+    const b = { v: toInput.value, z: toInput.dataset.zone, n: toInput.dataset.note };
+    const assign = (input, s) => {
+      input.value = s.v;
+      if (s.z) input.dataset.zone = s.z; else delete input.dataset.zone;
+      if (s.n) input.dataset.note = s.n; else delete input.dataset.note;
+    };
+    assign(fromInput, b);
+    assign(toInput, a);
+    liveConvert();
+  });
+
+  timeEl.addEventListener("input", () => liveConvert(350));
+  timeEl.addEventListener("blur", () => {
+    const t = parseTimeInput(timeEl.value, $("convAmpm").value);
+    if (t) { setTimeFields(t.hour, t.minute); liveConvert(); }
+  });
+  timeEl.addEventListener("keydown", (e) => { if (e.key === "Enter") doConvert(false); });
+  $("convAmpm").addEventListener("change", () => liveConvert());
+
+  dateEl.addEventListener("input", () => liveConvert(350));
+  dateEl.addEventListener("blur", () => {
+    const d = parseDateDMY(dateEl.value);
+    if (d.valid) dateEl.value = formatDMY(d.day, d.month, d.year);
+  });
+  dateEl.addEventListener("keydown", (e) => { if (e.key === "Enter") doConvert(false); });
+
+  $("useNow").addEventListener("click", () => { setNow(); doConvert(false); });
+  $("doConvert").addEventListener("click", () => doConvert(false));
+
   buildDatePicker();
-  buildThemeSwitcherPanel();
-  initInfoModal();
+  $("datePickerBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    if ($("datePicker").classList.contains("hidden")) openDatePicker(); else closeDatePicker(false);
+  });
+  $("datePicker").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeDatePicker(true); } });
+  document.addEventListener("click", (e) => {
+    const picker = $("datePicker");
+    if (!picker.classList.contains("hidden") && !picker.contains(e.target) && !$("datePickerBtn").contains(e.target)) closeDatePicker(false);
+  });
 
-  var logoLink = document.getElementById("logoLink");
-  if (logoLink) {
-    logoLink.addEventListener("click", function(e) {
-      e.preventDefault();
-      window.location.reload();
-    });
-  }
-
-  var searchInput = document.getElementById("searchInput");
-  var searchResults = document.getElementById("searchResults");
-  if (searchInput && searchResults) {
-    setupSearch("searchInput", "searchResults", function(zone) {
-      var label = getZoneLabel(zone);
-      if (isDefaultClock(zone) || isUserClock(zone)) {
-        searchInput.value = "";
-        searchInput.removeAttribute("data-zone");
-        var existing = findClockCard(zone);
-        if (existing) {
-          existing.classList.add("highlight");
-          existing.scrollIntoView({ behavior: "smooth", block: "center" });
-          setTimeout(function() { existing.classList.remove("highlight"); }, 1500);
-        }
-        return;
-      }
-      if (addUserClock(zone, label)) {
-        searchInput.value = "";
-        searchInput.removeAttribute("data-zone");
-        renderClocks();
-      }
-    }, { showTime: true, markAdded: true });
-  }
-
-  var convDate = document.getElementById("convDate");
-  if (convDate) {
-    convDate.addEventListener("blur", function() {
-      var parsed = parseDateDMY(convDate.value);
-      if (parsed.valid) {
-        convDate.value = String(parsed.day).padStart(2, "0") + "-" + String(parsed.month).padStart(2, "0") + "-" + parsed.year;
-      }
-    });
-  }
-
-  var datePickerBtn = document.getElementById("datePickerBtn");
-  var datePicker = document.getElementById("datePicker");
-  if (datePickerBtn && datePicker) {
-    datePickerBtn.addEventListener("click", function(e) {
-      e.stopPropagation();
-      var isHidden = datePicker.classList.contains("hidden");
-      if (isHidden) {
-        buildDatePicker();
-        showEl(datePicker);
-      } else {
-        hideEl(datePicker);
-      }
-    });
-    document.addEventListener("click", function(e) {
-      if (!datePicker.contains(e.target) && e.target !== datePickerBtn) {
-        hideEl(datePicker);
-      }
-    });
-  }
-
-  var useNowBtn = document.getElementById("useNow");
-  if (useNowBtn) {
-    useNowBtn.addEventListener("click", function() { setNow(); });
-  }
-
-  var doConvertBtn = document.getElementById("doConvert");
-  if (doConvertBtn) {
-    doConvertBtn.addEventListener("click", function() { doConvert(); });
-  }
-
-  var swapTz = document.getElementById("swapTz");
-  if (swapTz) {
-    swapTz.addEventListener("click", function() {
-      var fromInput = document.getElementById("fromTzInput");
-      var toInput = document.getElementById("toTzInput");
-      if (!fromInput || !toInput) return;
-      var fromZone = fromInput.getAttribute("data-zone") || "";
-      var toZone = toInput.getAttribute("data-zone") || "";
-      var fromVal = fromInput.value;
-      var toVal = toInput.value;
-      fromInput.value = toVal;
-      toInput.value = fromVal;
-      if (toZone) fromInput.setAttribute("data-zone", toZone); else fromInput.removeAttribute("data-zone");
-      if (fromZone) toInput.setAttribute("data-zone", fromZone); else toInput.removeAttribute("data-zone");
-    });
-  }
-
-  setupSearch("fromTzInput", "fromResults", null, { showTime: true });
-  setupSearch("toTzInput", "toResults", null, { showTime: true });
-
-  var toggleConverter = document.getElementById("toggleConverter");
-  var converterPanel = document.getElementById("converterPanel");
-  if (toggleConverter && converterPanel) {
-    toggleConverter.addEventListener("click", function() {
-      var open = converterPanel.classList.toggle("collapsed") === false;
-      toggleConverter.classList.toggle("active", open);
-      toggleConverter.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-  }
-
-  var toggleTheme = document.getElementById("toggleTheme");
-  if (toggleTheme) {
-    toggleTheme.addEventListener("click", function() {
-      var isLight = document.body.classList.contains("light");
-      setThemeMode(isLight ? "dark" : "light");
-      updateThemeToggleIcon();
-    });
-  }
-
-  var themeSwitcherBtn = document.getElementById("themeSwitcherBtn");
-  var themeSwitcherPanel = document.getElementById("themeSwitcherPanel");
-  if (themeSwitcherBtn && themeSwitcherPanel) {
-    themeSwitcherBtn.addEventListener("click", function(e) {
-      e.stopPropagation();
-      var isHidden = themeSwitcherPanel.classList.contains("hidden");
-      if (isHidden) {
-        updateThemePanel();
-        showEl(themeSwitcherPanel);
-        themeSwitcherBtn.setAttribute("aria-expanded", "true");
-      } else {
-        hideEl(themeSwitcherPanel);
-        themeSwitcherBtn.setAttribute("aria-expanded", "false");
-      }
-    });
-    themeSwitcherPanel.addEventListener("mousedown", function(e) {
-      e.stopPropagation();
-    });
-    document.addEventListener("click", function(e) {
-      if (!themeSwitcherPanel.contains(e.target) && e.target !== themeSwitcherBtn) {
-        hideEl(themeSwitcherPanel);
-        themeSwitcherBtn.setAttribute("aria-expanded", "false");
-      }
-    });
-  }
+  const toggle = $("toggleConverter"), panel = $("converterPanel");
+  const setOpen = (open) => {
+    panel.classList.toggle("hidden", !open);
+    toggle.setAttribute("aria-expanded", String(open));
+    store.set(STORE.converterOpen, open ? "1" : "0");
+  };
+  const saved = store.get(STORE.converterOpen);
+  setOpen(saved ? saved === "1" : window.innerWidth >= 700);
+  toggle.addEventListener("click", () => setOpen(panel.classList.contains("hidden")));
 
   setNow();
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", init);
-} else {
-  init();
+function init() {
+  applyTheme(currentMode());
+  buildThemePanel();
+
+  // Clocks
+  clocks = loadClocks();
+  setSortMode(store.get(STORE.sort) || "custom");
+  renderHero();
+  renderClocks({ animate: true });
+  lastMinute = Math.floor(Date.now() / 60000);
+  updateHero(new Date(), true);
+  scheduleTick();
+
+  document.querySelectorAll(".seg [data-sort]").forEach((btn) => {
+    btn.addEventListener("click", () => { setSortMode(btn.dataset.sort); renderClocks(); });
+  });
+  $("resetClocks").addEventListener("click", resetClocks);
+
+  // Main search: add a clock
+  const searchInput = $("searchInput");
+  createCombobox({
+    inputId: "searchInput",
+    listId: "searchResults",
+    markAdded: true,
+    onSelect: (item) => {
+      searchInput.value = "";
+      addClock(item.zone, item.label);
+    }
+  });
+
+  initConverter();
+
+  // Theme controls
+  $("toggleTheme").addEventListener("click", () => setThemeMode(currentMode() === "light" ? "dark" : "light"));
+  $("themeSwitcherBtn").addEventListener("click", (e) => { e.stopPropagation(); toggleThemePanel(); });
+  document.addEventListener("click", (e) => {
+    const panel = $("themeSwitcherPanel");
+    if (!panel.classList.contains("hidden") && !panel.contains(e.target) && !$("themeSwitcherBtn").contains(e.target)) toggleThemePanel(false);
+  });
+  $("themeSwitcherPanel").addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { toggleThemePanel(false); $("themeSwitcherBtn").focus(); }
+  });
+
+  // Guide modal
+  $("infoBtn").addEventListener("click", openInfoModal);
+  $("closeInfoModal").addEventListener("click", () => closeInfoModal());
+  $("infoModalOverlay").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeInfoModal(); });
+  $("infoModal").addEventListener("keydown", trapFocus);
+  $("infoSearchInput").addEventListener("input", (e) => renderInfoModal(e.target.value));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeInfoModal();
+  });
 }
 
-setInterval(updateClockDisplays, 1000);
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
