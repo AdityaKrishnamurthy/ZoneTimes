@@ -147,8 +147,4 @@ ZoneTimes/
 
 Released under the [MIT License](LICENCE).
 
-<div align="center">
-
 Made by **[AdityaKrishnamurthy](https://github.com/AdityaKrishnamurthy)** · ⭐ Star the repo if ZoneTimes saves you some mental math!
-
-</div>
