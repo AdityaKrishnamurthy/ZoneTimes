@@ -4,50 +4,108 @@
    DATA
    ===================================================================== */
 
-// Reference guide. Every city listed must share the zone's offsets all year
-// (including DST rules), otherwise it gets its own entry.
+// Reference guide. Every city on a card shares that card's offsets all year (including DST
+// rules). A trailing "(qualifier)" in abbr applies to every abbreviation on the card.
+// Order: Universal, Europe, Africa, Middle East, Asia, Oceania, Americas.
 const TZ_REFERENCE = [
-  { abbr: "UTC", name: "Coordinated Universal Time", offset: "UTC+0:00", country: "Global standard · Iceland & West Africa", cities: ["Reykjavik", "Accra", "Dakar", "Abidjan"], zone: "UTC" },
-  { abbr: "GMT / BST", name: "Greenwich Mean Time / British Summer Time", offset: "UTC+0:00 / UTC+1:00", country: "United Kingdom", cities: ["London", "Manchester", "Edinburgh", "Birmingham", "Glasgow", "Belfast"], zone: "Europe/London" },
-  { abbr: "GMT / IST (Ireland)", name: "Irish Standard Time", offset: "UTC+0:00 / UTC+1:00", country: "Ireland", cities: ["Dublin", "Cork", "Galway"], zone: "Europe/Dublin" },
-  { abbr: "WET / WEST", name: "Western European Time", offset: "UTC+0:00 / UTC+1:00", country: "Portugal", cities: ["Lisbon", "Porto"], zone: "Europe/Lisbon" },
-  { abbr: "IST", name: "India Standard Time", offset: "UTC+5:30", country: "India", cities: ["Kolkata", "New Delhi", "Mumbai", "Bengaluru", "Chennai", "Hyderabad", "Ahmedabad", "Pune", "Jaipur", "Surat", "Lucknow", "Chandigarh"], zone: "Asia/Kolkata" },
-  { abbr: "PST / PDT", name: "Pacific Time", offset: "UTC-8:00 / UTC-7:00", country: "United States, Canada & Mexico (Baja)", cities: ["Los Angeles", "San Francisco", "Seattle", "San Jose", "San Diego", "Vancouver", "Tijuana", "Las Vegas", "Portland", "Sacramento"], zone: "America/Los_Angeles" },
-  { abbr: "EST / EDT", name: "Eastern Time", offset: "UTC-5:00 / UTC-4:00", country: "United States & Canada", cities: ["New York", "Toronto", "Washington D.C.", "Boston", "Miami", "Atlanta", "Philadelphia", "Montreal", "Ottawa", "Detroit", "Cleveland", "Baltimore"], zone: "America/New_York" },
-  { abbr: "CST / CDT", name: "Central Time (US & Canada)", offset: "UTC-6:00 / UTC-5:00", country: "United States & Canada", cities: ["Chicago", "Houston", "Dallas", "Austin", "San Antonio", "Winnipeg", "Minneapolis", "New Orleans", "St. Louis"], zone: "America/Chicago" },
-  { abbr: "CST (Mexico)", name: "Central Standard Time (Mexico, no DST)", offset: "UTC-6:00", country: "Mexico", cities: ["Mexico City", "Guadalajara", "Monterrey", "Puebla"], zone: "America/Mexico_City" },
-  { abbr: "MST / MDT", name: "Mountain Time", offset: "UTC-7:00 / UTC-6:00", country: "United States & Canada", cities: ["Denver", "Salt Lake City", "Calgary", "Edmonton", "Albuquerque", "El Paso", "Boise"], zone: "America/Denver" },
-  { abbr: "MST (Arizona)", name: "Mountain Standard Time (no DST)", offset: "UTC-7:00", country: "United States (Arizona)", cities: ["Phoenix", "Tucson", "Mesa", "Scottsdale"], zone: "America/Phoenix" },
-  { abbr: "AST / ADT", name: "Atlantic Time", offset: "UTC-4:00 / UTC-3:00", country: "Canada (Maritimes)", cities: ["Halifax", "Moncton", "Charlottetown"], zone: "America/Halifax" },
-  { abbr: "AKST / AKDT", name: "Alaska Time", offset: "UTC-9:00 / UTC-8:00", country: "United States (Alaska)", cities: ["Anchorage", "Fairbanks", "Juneau"], zone: "America/Anchorage" },
-  { abbr: "HST", name: "Hawaii-Aleutian Standard Time", offset: "UTC-10:00", country: "United States (Hawaii)", cities: ["Honolulu", "Hilo", "Kailua"], zone: "Pacific/Honolulu" },
-  { abbr: "JST", name: "Japan Standard Time", offset: "UTC+9:00", country: "Japan", cities: ["Tokyo", "Osaka", "Yokohama", "Kyoto", "Nagoya", "Sapporo", "Fukuoka", "Kobe"], zone: "Asia/Tokyo" },
-  { abbr: "CST (China)", name: "China Standard Time", offset: "UTC+8:00", country: "China", cities: ["Beijing", "Shanghai", "Shenzhen", "Guangzhou", "Chengdu", "Wuhan", "Hangzhou", "Xi'an", "Tianjin", "Chongqing"], zone: "Asia/Shanghai" },
-  { abbr: "CET / CEST", name: "Central European Time", offset: "UTC+1:00 / UTC+2:00", country: "Germany, France, Italy, Spain, Netherlands & more", cities: ["Berlin", "Paris", "Rome", "Madrid", "Amsterdam", "Zurich", "Vienna", "Brussels", "Munich", "Milan", "Frankfurt", "Barcelona", "Geneva", "Stockholm", "Warsaw", "Prague"], zone: "Europe/Berlin" },
-  { abbr: "EET / EEST", name: "Eastern European Time", offset: "UTC+2:00 / UTC+3:00", country: "Greece, Finland, Ukraine, Romania & the Baltics", cities: ["Athens", "Helsinki", "Kyiv", "Bucharest", "Sofia", "Riga", "Vilnius", "Tallinn"], zone: "Europe/Athens" },
-  { abbr: "EET / EEST (Egypt)", name: "Eastern European Time (Egypt)", offset: "UTC+2:00 / UTC+3:00", country: "Egypt (DST dates differ from Europe)", cities: ["Cairo", "Alexandria", "Giza"], zone: "Africa/Cairo" },
-  { abbr: "TRT", name: "Turkey Time", offset: "UTC+3:00", country: "Turkey", cities: ["Istanbul", "Ankara", "Izmir"], zone: "Europe/Istanbul" },
-  { abbr: "AEST / AEDT", name: "Australian Eastern Time", offset: "UTC+10:00 / UTC+11:00", country: "Australia (NSW, Victoria, ACT, Tasmania)", cities: ["Sydney", "Melbourne", "Canberra", "Hobart"], zone: "Australia/Sydney" },
-  { abbr: "AEST (Queensland)", name: "Australian Eastern Standard Time (no DST)", offset: "UTC+10:00", country: "Australia (Queensland)", cities: ["Brisbane", "Gold Coast", "Cairns"], zone: "Australia/Brisbane" },
-  { abbr: "ACST / ACDT", name: "Australian Central Time", offset: "UTC+9:30 / UTC+10:30", country: "Australia (South Australia)", cities: ["Adelaide"], zone: "Australia/Adelaide" },
-  { abbr: "ACST (NT)", name: "Australian Central Standard Time (no DST)", offset: "UTC+9:30", country: "Australia (Northern Territory)", cities: ["Darwin", "Alice Springs"], zone: "Australia/Darwin" },
-  { abbr: "AWST", name: "Australian Western Time", offset: "UTC+8:00", country: "Australia", cities: ["Perth", "Fremantle"], zone: "Australia/Perth" },
-  { abbr: "KST", name: "Korea Standard Time", offset: "UTC+9:00", country: "South Korea", cities: ["Seoul", "Busan", "Incheon", "Daegu", "Daejeon"], zone: "Asia/Seoul" },
-  { abbr: "SGT", name: "Singapore Time", offset: "UTC+8:00", country: "Singapore", cities: ["Singapore"], zone: "Asia/Singapore" },
-  { abbr: "HKT", name: "Hong Kong Time", offset: "UTC+8:00", country: "Hong Kong", cities: ["Hong Kong", "Kowloon"], zone: "Asia/Hong_Kong" },
+  { abbr: "UTC", name: "Coordinated Universal Time", offset: "UTC+0:00", country: "Global standard · also Iceland & West Africa (GMT, no DST)", cities: ["Reykjavik", "Accra", "Dakar", "Abidjan", "Bamako", "Conakry", "Freetown", "Monrovia", "Lomé", "Ouagadougou"], zone: "UTC" },
+
+  // ---- Europe ----
+  { abbr: "GMT / BST", name: "Greenwich Mean Time / British Summer Time", offset: "UTC+0:00 / UTC+1:00", country: "United Kingdom", cities: ["London", "Manchester", "Birmingham", "Liverpool", "Leeds", "Bristol", "Edinburgh", "Glasgow", "Cardiff", "Belfast"], zone: "Europe/London" },
+  { abbr: "GMT / IST (Ireland)", name: "Irish Standard Time", offset: "UTC+0:00 / UTC+1:00", country: "Ireland", cities: ["Dublin", "Cork", "Galway", "Limerick"], zone: "Europe/Dublin" },
+  { abbr: "WET / WEST", name: "Western European Time", offset: "UTC+0:00 / UTC+1:00", country: "Portugal, Canary Islands (Spain) & Faroe Islands", cities: ["Lisbon", "Porto", "Faro", "Funchal", "Las Palmas", "Santa Cruz de Tenerife", "Tórshavn"], zone: "Europe/Lisbon" },
+  { abbr: "CET / CEST", name: "Central European Time", offset: "UTC+1:00 / UTC+2:00", country: "Germany, France, Italy, Spain, Netherlands, Belgium, Switzerland, Austria, Poland, Nordics & Balkans", cities: ["Berlin", "Paris", "Rome", "Madrid", "Amsterdam", "Brussels", "Vienna", "Zurich", "Geneva", "Stockholm", "Oslo", "Copenhagen", "Warsaw", "Prague", "Budapest", "Belgrade", "Zagreb", "Munich", "Frankfurt", "Hamburg", "Milan", "Barcelona", "Luxembourg", "Monaco"], zone: "Europe/Berlin" },
+  { abbr: "EET / EEST", name: "Eastern European Time", offset: "UTC+2:00 / UTC+3:00", country: "Greece, Finland, Ukraine, Romania, Bulgaria, Cyprus & the Baltics", cities: ["Athens", "Thessaloniki", "Helsinki", "Kyiv", "Odesa", "Lviv", "Bucharest", "Sofia", "Nicosia", "Riga", "Vilnius", "Tallinn"], zone: "Europe/Athens" },
+  { abbr: "KALT", name: "Kaliningrad Time", offset: "UTC+2:00", country: "Russia (Kaliningrad)", cities: ["Kaliningrad"], zone: "Europe/Kaliningrad" },
+  { abbr: "MSK", name: "Moscow Standard Time", offset: "UTC+3:00", country: "Western Russia & Belarus", cities: ["Moscow", "Saint Petersburg", "Kazan", "Nizhny Novgorod", "Volgograd", "Voronezh", "Rostov-on-Don", "Sochi", "Minsk"], zone: "Europe/Moscow" },
+  { abbr: "TRT", name: "Turkey Time", offset: "UTC+3:00", country: "Turkey", cities: ["Istanbul", "Ankara", "Izmir", "Antalya", "Bursa"], zone: "Europe/Istanbul" },
+  { abbr: "SAMT", name: "Samara Time", offset: "UTC+4:00", country: "Russia (Samara, Udmurtia, Saratov, Ulyanovsk, Astrakhan)", cities: ["Samara", "Izhevsk", "Saratov", "Ulyanovsk", "Astrakhan"], zone: "Europe/Samara" },
+
+  // ---- Africa ----
+  { abbr: "WEST (Morocco)", name: "Morocco Time", offset: "UTC+1:00 (UTC+0:00 during Ramadan)", country: "Morocco", cities: ["Casablanca", "Rabat", "Marrakesh", "Fez", "Tangier"], zone: "Africa/Casablanca" },
+  { abbr: "WAT", name: "West Africa Time", offset: "UTC+1:00", country: "Nigeria, Angola, Cameroon, DR Congo (west), Niger, Chad · Algeria & Tunisia (CET, no DST)", cities: ["Lagos", "Abuja", "Kano", "Kinshasa", "Luanda", "Douala", "Yaoundé", "Niamey", "N'Djamena", "Algiers", "Tunis"], zone: "Africa/Lagos" },
+  { abbr: "CAT", name: "Central Africa Time", offset: "UTC+2:00", country: "Mozambique, Zimbabwe, Zambia, Malawi, Botswana, Namibia, Rwanda, Burundi, DR Congo (east), Sudan & South Sudan", cities: ["Maputo", "Harare", "Lusaka", "Lilongwe", "Gaborone", "Windhoek", "Kigali", "Bujumbura", "Lubumbashi", "Khartoum", "Juba"], zone: "Africa/Maputo" },
+  { abbr: "SAST", name: "South Africa Standard Time", offset: "UTC+2:00", country: "South Africa, Lesotho & Eswatini", cities: ["Johannesburg", "Cape Town", "Durban", "Pretoria", "Gqeberha", "Maseru", "Mbabane"], zone: "Africa/Johannesburg" },
+  { abbr: "EET / EEST (Egypt)", name: "Eastern European Time (Egypt)", offset: "UTC+2:00 / UTC+3:00", country: "Egypt (DST dates differ from Europe)", cities: ["Cairo", "Alexandria", "Giza", "Luxor"], zone: "Africa/Cairo" },
+  { abbr: "EAT", name: "East Africa Time", offset: "UTC+3:00", country: "Kenya, Ethiopia, Tanzania, Uganda, Somalia, Djibouti, Eritrea & Madagascar", cities: ["Nairobi", "Mombasa", "Addis Ababa", "Dar es Salaam", "Kampala", "Mogadishu", "Djibouti", "Asmara", "Antananarivo"], zone: "Africa/Nairobi" },
+
+  // ---- Middle East & Caucasus ----
+  { abbr: "IST / IDT (Israel)", name: "Israel Standard Time", offset: "UTC+2:00 / UTC+3:00", country: "Israel", cities: ["Jerusalem", "Tel Aviv", "Haifa"], zone: "Asia/Jerusalem" },
+  { abbr: "AST (Arabia)", name: "Arabia Standard Time", offset: "UTC+3:00", country: "Saudi Arabia, Qatar, Kuwait, Bahrain, Iraq, Yemen, Jordan & Syria", cities: ["Riyadh", "Jeddah", "Mecca", "Medina", "Dammam", "Doha", "Kuwait City", "Manama", "Baghdad", "Basra", "Sana'a", "Amman", "Damascus"], zone: "Asia/Riyadh" },
+  { abbr: "IRST", name: "Iran Standard Time", offset: "UTC+3:30", country: "Iran (no DST)", cities: ["Tehran", "Mashhad", "Isfahan", "Shiraz", "Tabriz"], zone: "Asia/Tehran" },
   { abbr: "GST", name: "Gulf Standard Time", offset: "UTC+4:00", country: "UAE & Oman", cities: ["Dubai", "Abu Dhabi", "Sharjah", "Muscat"], zone: "Asia/Dubai" },
-  { abbr: "AST (Arabia)", name: "Arabia Standard Time", offset: "UTC+3:00", country: "Saudi Arabia, Qatar, Kuwait, Bahrain & Iraq", cities: ["Riyadh", "Jeddah", "Mecca", "Doha", "Kuwait City", "Manama", "Baghdad"], zone: "Asia/Riyadh" },
-  { abbr: "BRT", name: "Brasília Time", offset: "UTC-3:00", country: "Brazil", cities: ["São Paulo", "Rio de Janeiro", "Brasília", "Salvador", "Fortaleza", "Belo Horizonte"], zone: "America/Sao_Paulo" },
-  { abbr: "NZST / NZDT", name: "New Zealand Time", offset: "UTC+12:00 / UTC+13:00", country: "New Zealand", cities: ["Auckland", "Wellington", "Christchurch", "Hamilton", "Dunedin"], zone: "Pacific/Auckland" },
-  { abbr: "SAST", name: "South Africa Standard Time", offset: "UTC+2:00", country: "South Africa", cities: ["Johannesburg", "Cape Town", "Durban", "Pretoria"], zone: "Africa/Johannesburg" },
-  { abbr: "ART", name: "Argentina Time", offset: "UTC-3:00", country: "Argentina", cities: ["Buenos Aires", "Córdoba", "Rosario", "Mendoza"], zone: "America/Argentina/Buenos_Aires" },
-  { abbr: "PKT", name: "Pakistan Standard Time", offset: "UTC+5:00", country: "Pakistan", cities: ["Karachi", "Lahore", "Islamabad", "Rawalpindi"], zone: "Asia/Karachi" },
-  { abbr: "BST (Bangladesh)", name: "Bangladesh Standard Time", offset: "UTC+6:00", country: "Bangladesh", cities: ["Dhaka", "Chittagong", "Khulna", "Sylhet"], zone: "Asia/Dhaka" },
+  { abbr: "AZT / GET / AMT (Caucasus)", name: "Azerbaijan, Georgia & Armenia Time", offset: "UTC+4:00", country: "Azerbaijan, Georgia & Armenia", cities: ["Baku", "Tbilisi", "Yerevan"], zone: "Asia/Baku" },
+  { abbr: "MUT / SCT / RET", name: "Mauritius, Seychelles & Réunion Time", offset: "UTC+4:00", country: "Mauritius, Seychelles & Réunion (France)", cities: ["Port Louis", "Victoria (Seychelles)", "Saint-Denis"], zone: "Indian/Mauritius" },
+  { abbr: "AFT", name: "Afghanistan Time", offset: "UTC+4:30", country: "Afghanistan", cities: ["Kabul", "Kandahar", "Herat"], zone: "Asia/Kabul" },
+
+  // ---- Asia ----
+  { abbr: "PKT", name: "Pakistan Standard Time", offset: "UTC+5:00", country: "Pakistan", cities: ["Karachi", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "Peshawar", "Multan"], zone: "Asia/Karachi" },
+  { abbr: "UZT / KZT / MVT", name: "Uzbekistan, Kazakhstan & Maldives Time", offset: "UTC+5:00", country: "Uzbekistan, Kazakhstan, Tajikistan, Turkmenistan & Maldives", cities: ["Tashkent", "Samarkand", "Almaty", "Astana", "Shymkent", "Dushanbe", "Ashgabat", "Malé"], zone: "Asia/Tashkent" },
+  { abbr: "YEKT", name: "Yekaterinburg Time", offset: "UTC+5:00", country: "Russia (Urals)", cities: ["Yekaterinburg", "Chelyabinsk", "Ufa", "Perm", "Tyumen"], zone: "Asia/Yekaterinburg" },
+  { abbr: "IST", name: "India Standard Time", offset: "UTC+5:30", country: "India", cities: ["Kolkata", "New Delhi", "Mumbai", "Bengaluru", "Chennai", "Hyderabad", "Ahmedabad", "Pune", "Jaipur", "Surat", "Lucknow", "Chandigarh", "Kochi", "Indore", "Nagpur", "Patna", "Guwahati"], zone: "Asia/Kolkata" },
+  { abbr: "SLST", name: "Sri Lanka Standard Time", offset: "UTC+5:30", country: "Sri Lanka", cities: ["Colombo", "Kandy", "Galle"], zone: "Asia/Colombo" },
   { abbr: "NPT", name: "Nepal Time", offset: "UTC+5:45", country: "Nepal", cities: ["Kathmandu", "Pokhara", "Lalitpur"], zone: "Asia/Kathmandu" },
-  { abbr: "MSK", name: "Moscow Standard Time", offset: "UTC+3:00", country: "Russia", cities: ["Moscow", "Saint Petersburg", "Kazan", "Nizhny Novgorod", "Sochi", "Rostov-on-Don"], zone: "Europe/Moscow" },
-  { abbr: "YEKT", name: "Yekaterinburg Time", offset: "UTC+5:00", country: "Russia", cities: ["Yekaterinburg", "Chelyabinsk", "Ufa", "Tyumen", "Perm"], zone: "Asia/Yekaterinburg" },
-  { abbr: "KRAT", name: "Krasnoyarsk Time", offset: "UTC+7:00", country: "Russia", cities: ["Novosibirsk", "Krasnoyarsk", "Barnaul", "Tomsk"], zone: "Asia/Krasnoyarsk" },
-  { abbr: "VLAT", name: "Vladivostok Time", offset: "UTC+10:00", country: "Russia", cities: ["Vladivostok", "Khabarovsk"], zone: "Asia/Vladivostok" }
+  { abbr: "BST / BTT / KGT (Bangladesh)", name: "Bangladesh, Bhutan & Kyrgyzstan Time", offset: "UTC+6:00", country: "Bangladesh, Bhutan & Kyrgyzstan", cities: ["Dhaka", "Chittagong", "Khulna", "Sylhet", "Thimphu", "Bishkek"], zone: "Asia/Dhaka" },
+  { abbr: "OMST", name: "Omsk Time", offset: "UTC+6:00", country: "Russia (Omsk)", cities: ["Omsk"], zone: "Asia/Omsk" },
+  { abbr: "MMT", name: "Myanmar Time", offset: "UTC+6:30", country: "Myanmar", cities: ["Yangon", "Mandalay", "Naypyidaw"], zone: "Asia/Yangon" },
+  { abbr: "ICT", name: "Indochina Time", offset: "UTC+7:00", country: "Thailand, Vietnam, Cambodia & Laos", cities: ["Bangkok", "Chiang Mai", "Phuket", "Hanoi", "Ho Chi Minh City", "Da Nang", "Phnom Penh", "Vientiane"], zone: "Asia/Bangkok" },
+  { abbr: "WIB", name: "Western Indonesia Time", offset: "UTC+7:00", country: "Indonesia (Java & Sumatra)", cities: ["Jakarta", "Surabaya", "Bandung", "Medan", "Semarang", "Palembang"], zone: "Asia/Jakarta" },
+  { abbr: "KRAT", name: "Krasnoyarsk Time", offset: "UTC+7:00", country: "Russia (Siberia)", cities: ["Novosibirsk", "Krasnoyarsk", "Barnaul", "Tomsk", "Kemerovo"], zone: "Asia/Krasnoyarsk" },
+  { abbr: "CST (China)", name: "China Standard Time", offset: "UTC+8:00", country: "China (one time zone nationwide)", cities: ["Beijing", "Shanghai", "Shenzhen", "Guangzhou", "Chengdu", "Wuhan", "Hangzhou", "Xi'an", "Tianjin", "Chongqing", "Nanjing", "Harbin"], zone: "Asia/Shanghai" },
+  { abbr: "HKT", name: "Hong Kong Time", offset: "UTC+8:00", country: "Hong Kong & Macau", cities: ["Hong Kong", "Kowloon", "Macau"], zone: "Asia/Hong_Kong" },
+  { abbr: "CST (Taiwan)", name: "Taiwan Standard Time", offset: "UTC+8:00", country: "Taiwan", cities: ["Taipei", "Kaohsiung", "Taichung", "Tainan"], zone: "Asia/Taipei" },
+  { abbr: "SGT", name: "Singapore Time", offset: "UTC+8:00", country: "Singapore", cities: ["Singapore"], zone: "Asia/Singapore" },
+  { abbr: "MYT", name: "Malaysia Time", offset: "UTC+8:00", country: "Malaysia", cities: ["Kuala Lumpur", "George Town", "Johor Bahru", "Kota Kinabalu", "Kuching"], zone: "Asia/Kuala_Lumpur" },
+  { abbr: "PHT", name: "Philippine Time", offset: "UTC+8:00", country: "Philippines", cities: ["Manila", "Quezon City", "Cebu City", "Davao City"], zone: "Asia/Manila" },
+  { abbr: "WITA", name: "Central Indonesia Time", offset: "UTC+8:00", country: "Indonesia (Bali, Sulawesi, East Kalimantan)", cities: ["Denpasar", "Bali", "Makassar", "Balikpapan", "Mataram"], zone: "Asia/Makassar" },
+  { abbr: "ULAT", name: "Ulaanbaatar Time", offset: "UTC+8:00", country: "Mongolia", cities: ["Ulaanbaatar"], zone: "Asia/Ulaanbaatar" },
+  { abbr: "IRKT", name: "Irkutsk Time", offset: "UTC+8:00", country: "Russia (Irkutsk, Buryatia)", cities: ["Irkutsk", "Ulan-Ude", "Bratsk"], zone: "Asia/Irkutsk" },
+  { abbr: "JST", name: "Japan Standard Time", offset: "UTC+9:00", country: "Japan", cities: ["Tokyo", "Osaka", "Yokohama", "Kyoto", "Nagoya", "Sapporo", "Fukuoka", "Kobe", "Hiroshima"], zone: "Asia/Tokyo" },
+  { abbr: "KST", name: "Korea Standard Time", offset: "UTC+9:00", country: "South Korea & North Korea", cities: ["Seoul", "Busan", "Incheon", "Daegu", "Daejeon", "Pyongyang"], zone: "Asia/Seoul" },
+  { abbr: "WIT", name: "Eastern Indonesia Time", offset: "UTC+9:00", country: "Indonesia (Papua & Maluku)", cities: ["Jayapura", "Ambon", "Sorong"], zone: "Asia/Jayapura" },
+  { abbr: "YAKT", name: "Yakutsk Time", offset: "UTC+9:00", country: "Russia (Yakutia, Zabaykalsky, Amur)", cities: ["Yakutsk", "Chita", "Blagoveshchensk"], zone: "Asia/Yakutsk" },
+  { abbr: "VLAT", name: "Vladivostok Time", offset: "UTC+10:00", country: "Russia (Primorye, Khabarovsk)", cities: ["Vladivostok", "Khabarovsk"], zone: "Asia/Vladivostok" },
+  { abbr: "MAGT", name: "Magadan Time", offset: "UTC+11:00", country: "Russia (Magadan, Sakhalin)", cities: ["Magadan", "Yuzhno-Sakhalinsk"], zone: "Asia/Magadan" },
+  { abbr: "PETT", name: "Kamchatka Time", offset: "UTC+12:00", country: "Russia (Kamchatka, Chukotka)", cities: ["Petropavlovsk-Kamchatsky", "Anadyr"], zone: "Asia/Kamchatka" },
+
+  // ---- Oceania ----
+  { abbr: "AWST", name: "Australian Western Standard Time", offset: "UTC+8:00", country: "Australia (Western Australia)", cities: ["Perth", "Fremantle"], zone: "Australia/Perth" },
+  { abbr: "ACST / ACDT", name: "Australian Central Time", offset: "UTC+9:30 / UTC+10:30", country: "Australia (South Australia)", cities: ["Adelaide", "Broken Hill"], zone: "Australia/Adelaide" },
+  { abbr: "ACST (NT)", name: "Australian Central Standard Time (no DST)", offset: "UTC+9:30", country: "Australia (Northern Territory)", cities: ["Darwin", "Alice Springs"], zone: "Australia/Darwin" },
+  { abbr: "AEST / AEDT", name: "Australian Eastern Time", offset: "UTC+10:00 / UTC+11:00", country: "Australia (NSW, Victoria, ACT, Tasmania)", cities: ["Sydney", "Melbourne", "Canberra", "Hobart", "Newcastle", "Wollongong"], zone: "Australia/Sydney" },
+  { abbr: "AEST (Queensland)", name: "Australian Eastern Standard Time (no DST)", offset: "UTC+10:00", country: "Australia (Queensland)", cities: ["Brisbane", "Gold Coast", "Sunshine Coast", "Townsville", "Cairns"], zone: "Australia/Brisbane" },
+  { abbr: "ChST / PGT", name: "Chamorro & Papua New Guinea Time", offset: "UTC+10:00", country: "Guam, Northern Mariana Islands & Papua New Guinea", cities: ["Hagåtña", "Saipan", "Port Moresby", "Lae"], zone: "Pacific/Guam" },
+  { abbr: "SBT / NCT / VUT", name: "Solomon Islands, New Caledonia & Vanuatu Time", offset: "UTC+11:00", country: "Solomon Islands, New Caledonia (France) & Vanuatu", cities: ["Honiara", "Nouméa", "Port Vila"], zone: "Pacific/Guadalcanal" },
+  { abbr: "NZST / NZDT", name: "New Zealand Time", offset: "UTC+12:00 / UTC+13:00", country: "New Zealand", cities: ["Auckland", "Wellington", "Christchurch", "Hamilton", "Dunedin", "Queenstown"], zone: "Pacific/Auckland" },
+  { abbr: "FJT / MHT", name: "Fiji & Marshall Islands Time", offset: "UTC+12:00", country: "Fiji & Marshall Islands", cities: ["Suva", "Nadi", "Majuro"], zone: "Pacific/Fiji" },
+  { abbr: "TOT / WST", name: "Tonga & Samoa Time", offset: "UTC+13:00", country: "Tonga & Samoa", cities: ["Nukuʻalofa", "Apia"], zone: "Pacific/Tongatapu" },
+  { abbr: "LINT", name: "Line Islands Time", offset: "UTC+14:00", country: "Kiribati (Line Islands), the first place to see each new day", cities: ["Kiritimati"], zone: "Pacific/Kiritimati" },
+
+  // ---- Americas ----
+  { abbr: "SST", name: "Samoa Standard Time (American Samoa)", offset: "UTC-11:00", country: "American Samoa & Niue", cities: ["Pago Pago", "Alofi"], zone: "Pacific/Pago_Pago" },
+  { abbr: "HST / TAHT", name: "Hawaii-Aleutian Standard Time", offset: "UTC-10:00", country: "Hawaii (USA) & Tahiti (French Polynesia)", cities: ["Honolulu", "Hilo", "Kailua", "Papeete"], zone: "Pacific/Honolulu" },
+  { abbr: "AKST / AKDT", name: "Alaska Time", offset: "UTC-9:00 / UTC-8:00", country: "United States (Alaska)", cities: ["Anchorage", "Fairbanks", "Juneau"], zone: "America/Anchorage" },
+  { abbr: "PST / PDT", name: "Pacific Time", offset: "UTC-8:00 / UTC-7:00", country: "United States, Canada & Mexico (Baja California)", cities: ["Los Angeles", "San Francisco", "Seattle", "San Diego", "San Jose", "Portland", "Las Vegas", "Sacramento", "Vancouver", "Tijuana"], zone: "America/Los_Angeles" },
+  { abbr: "MST / MDT", name: "Mountain Time", offset: "UTC-7:00 / UTC-6:00", country: "United States, Canada & Mexico (Ciudad Juárez)", cities: ["Denver", "Salt Lake City", "Albuquerque", "El Paso", "Boise", "Calgary", "Edmonton", "Ciudad Juárez"], zone: "America/Denver" },
+  { abbr: "MST (Arizona)", name: "Mountain Standard Time (no DST)", offset: "UTC-7:00", country: "Arizona (USA) · Sonora & Sinaloa (Mexico)", cities: ["Phoenix", "Tucson", "Mesa", "Scottsdale", "Hermosillo", "Mazatlán"], zone: "America/Phoenix" },
+  { abbr: "CST / CDT", name: "Central Time (US & Canada)", offset: "UTC-6:00 / UTC-5:00", country: "United States & Canada (Manitoba)", cities: ["Chicago", "Houston", "Dallas", "Austin", "San Antonio", "Minneapolis", "New Orleans", "St. Louis", "Kansas City", "Nashville", "Memphis", "Milwaukee", "Oklahoma City", "Winnipeg"], zone: "America/Chicago" },
+  { abbr: "CST (Mexico)", name: "Central Standard Time (no DST)", offset: "UTC-6:00", country: "Mexico, Central America & Saskatchewan (Canada)", cities: ["Mexico City", "Guadalajara", "Monterrey", "Puebla", "Guatemala City", "San Salvador", "Tegucigalpa", "Managua", "San José", "Regina", "Saskatoon"], zone: "America/Mexico_City" },
+  { abbr: "EST / EDT", name: "Eastern Time", offset: "UTC-5:00 / UTC-4:00", country: "United States, Canada & Bahamas", cities: ["New York", "Washington D.C.", "Boston", "Philadelphia", "Miami", "Atlanta", "Detroit", "Charlotte", "Orlando", "Pittsburgh", "Indianapolis", "Toronto", "Montreal", "Ottawa", "Quebec City", "Nassau"], zone: "America/New_York" },
+  { abbr: "CST / CDT (Cuba)", name: "Cuba Time", offset: "UTC-5:00 / UTC-4:00", country: "Cuba", cities: ["Havana", "Santiago de Cuba"], zone: "America/Havana" },
+  { abbr: "EST (no DST)", name: "Eastern Standard Time (no DST)", offset: "UTC-5:00", country: "Panama, Jamaica & Quintana Roo (Mexico)", cities: ["Panama City", "Kingston", "Cancún"], zone: "America/Panama" },
+  { abbr: "COT / PET / ECT", name: "Colombia, Peru & Ecuador Time", offset: "UTC-5:00", country: "Colombia, Peru & Ecuador (mainland)", cities: ["Bogotá", "Medellín", "Cali", "Lima", "Arequipa", "Quito", "Guayaquil"], zone: "America/Bogota" },
+  { abbr: "ACT (Acre)", name: "Acre Time", offset: "UTC-5:00", country: "Brazil (Acre)", cities: ["Rio Branco"], zone: "America/Rio_Branco" },
+  { abbr: "AST / ADT", name: "Atlantic Time", offset: "UTC-4:00 / UTC-3:00", country: "Canada (Maritimes) & Bermuda", cities: ["Halifax", "Moncton", "Fredericton", "Saint John", "Charlottetown", "Bermuda"], zone: "America/Halifax" },
+  { abbr: "AST (Caribbean)", name: "Atlantic Standard Time (no DST)", offset: "UTC-4:00", country: "Puerto Rico, Dominican Republic, Trinidad & Tobago, Barbados & Eastern Caribbean", cities: ["San Juan", "Santo Domingo", "Port of Spain", "Bridgetown", "Castries", "Willemstad"], zone: "America/Puerto_Rico" },
+  { abbr: "VET / BOT / GYT", name: "Venezuela, Bolivia & Guyana Time", offset: "UTC-4:00", country: "Venezuela, Bolivia & Guyana", cities: ["Caracas", "Maracaibo", "La Paz", "Santa Cruz de la Sierra", "Georgetown"], zone: "America/Caracas" },
+  { abbr: "AMT (Amazon)", name: "Amazon Time", offset: "UTC-4:00", country: "Brazil (Amazonas, Mato Grosso, Rondônia, Roraima)", cities: ["Manaus", "Cuiabá", "Porto Velho", "Boa Vista"], zone: "America/Manaus" },
+  { abbr: "CLT / CLST", name: "Chile Time", offset: "UTC-4:00 / UTC-3:00", country: "Chile (mainland; DST in the southern summer)", cities: ["Santiago", "Valparaíso", "Concepción"], zone: "America/Santiago" },
+  { abbr: "NST / NDT", name: "Newfoundland Time", offset: "UTC-3:30 / UTC-2:30", country: "Canada (Newfoundland)", cities: ["St. John's", "Corner Brook"], zone: "America/St_Johns" },
+  { abbr: "BRT", name: "Brasília Time", offset: "UTC-3:00", country: "Brazil (most of the population)", cities: ["São Paulo", "Rio de Janeiro", "Brasília", "Salvador", "Fortaleza", "Belo Horizonte", "Recife", "Porto Alegre", "Curitiba"], zone: "America/Sao_Paulo" },
+  { abbr: "ART / UYT / SRT", name: "Argentina, Uruguay & Suriname Time", offset: "UTC-3:00", country: "Argentina, Uruguay & Suriname", cities: ["Buenos Aires", "Córdoba", "Rosario", "Mendoza", "Montevideo", "Paramaribo"], zone: "America/Argentina/Buenos_Aires" },
+  { abbr: "FNT", name: "Fernando de Noronha Time", offset: "UTC-2:00", country: "Brazil (Atlantic islands)", cities: ["Fernando de Noronha"], zone: "America/Noronha" },
+  { abbr: "AZOT / AZOST", name: "Azores Time", offset: "UTC-1:00 / UTC+0:00", country: "Portugal (Azores)", cities: ["Ponta Delgada"], zone: "Atlantic/Azores" },
+  { abbr: "CVT", name: "Cape Verde Time", offset: "UTC-1:00", country: "Cape Verde", cities: ["Praia", "Mindelo"], zone: "Atlantic/Cape_Verde" }
 ];
 
 const THEMES = [
@@ -238,8 +296,29 @@ const AMBIGUOUS_ABBRS = {
   "AST": "“AST” read as Atlantic Time (Canada). For Arabia Standard Time, type “Riyadh”.",
   "IST": "“IST” read as India Standard Time. For Israel or Ireland, type “Jerusalem” or “Dublin”.",
   "GST": "“GST” read as Gulf Standard Time (Dubai).",
-  "GMT": "“GMT” read as UK time (GMT in winter, BST in summer). For fixed GMT, type “UTC”."
+  "GMT": "“GMT” read as UK time (GMT in winter, BST in summer). For fixed GMT, type “UTC”.",
+  "AMT": "“AMT” read as Armenia Time (UTC+4). For Amazon Time (Brazil), type “AMT Amazon” or “Manaus”.",
+  "WST": "“WST” read as Samoa Time (UTC+13).",
+  "ACT": "“ACT” read as Acre Time (Brazil, UTC-5). For Canberra, type “Canberra”."
 };
+
+/** "AST / ADT (Atlantic)" -> ["AST Atlantic", "AST", "ADT Atlantic", "ADT"]. */
+function abbrKeys(abbr) {
+  const m = abbr.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
+  const base = m ? m[1] : abbr, qual = m ? m[2] : "";
+  const keys = [];
+  base.split("/").map((p) => p.trim()).filter(Boolean).forEach((p) => {
+    if (qual) keys.push(p + " " + qual);
+    keys.push(p);
+  });
+  return keys;
+}
+
+// Every abbreviation shown in the guide also works when typed (explicit entries above win).
+TZ_REFERENCE.forEach((ref) => abbrKeys(ref.abbr).forEach((k) => {
+  const key = normalizeAbbrQuery(k);
+  if (!ABBR_MAP[key]) ABBR_MAP[key] = ref.zone;
+}));
 
 // Abbreviation badges when Intl only returns "GMT+x". [standard, daylight] pairs are DST-aware.
 const KNOWN_ABBR = {
@@ -260,7 +339,26 @@ const KNOWN_ABBR = {
   "Australia/Sydney": ["AEST", "AEDT"], "Australia/Melbourne": ["AEST", "AEDT"], "Australia/Brisbane": "AEST",
   "Australia/Adelaide": ["ACST", "ACDT"], "Australia/Darwin": "ACST", "Australia/Perth": "AWST",
   "Pacific/Auckland": ["NZST", "NZDT"], "Africa/Johannesburg": "SAST", "Africa/Lagos": "WAT", "Africa/Nairobi": "EAT",
-  "America/Sao_Paulo": "BRT", "America/Argentina/Buenos_Aires": "ART", "America/Bogota": "COT", "America/Lima": "PET"
+  "America/Sao_Paulo": "BRT", "America/Argentina/Buenos_Aires": "ART", "America/Bogota": "COT", "America/Lima": "PET",
+  "Etc/GMT": "GMT", "Europe/Kaliningrad": "EET", "Europe/Samara": "SAMT", "Europe/Minsk": "MSK", "Europe/Volgograd": "MSK",
+  "Africa/Casablanca": "WEST", "Africa/Maputo": "CAT", "Africa/Harare": "CAT", "Africa/Windhoek": "CAT", "Africa/Khartoum": "CAT",
+  "Africa/Addis_Ababa": "EAT", "Africa/Algiers": "CET", "Africa/Tunis": "CET", "Asia/Amman": "AST", "Asia/Damascus": "AST",
+  "Asia/Baku": "AZT", "Asia/Tbilisi": "GET", "Asia/Yerevan": "AMT", "Indian/Mauritius": "MUT", "Indian/Mahe": "SCT",
+  "Indian/Reunion": "RET", "Asia/Kabul": "AFT", "Asia/Tashkent": "UZT", "Asia/Samarkand": "UZT", "Asia/Dushanbe": "TJT",
+  "Asia/Ashgabat": "TMT", "Indian/Maldives": "MVT", "Asia/Colombo": "SLST", "Asia/Thimphu": "BTT", "Asia/Bishkek": "KGT",
+  "Asia/Omsk": "OMST", "Asia/Yangon": "MMT", "Asia/Novosibirsk": "KRAT", "Asia/Macau": "CST", "Asia/Kuala_Lumpur": "MYT",
+  "Asia/Makassar": "WITA", "Asia/Jayapura": "WIT", "Asia/Ulaanbaatar": "ULAT", "Asia/Irkutsk": "IRKT", "Asia/Pyongyang": "KST",
+  "Asia/Yakutsk": "YAKT", "Asia/Chita": "YAKT", "Asia/Magadan": "MAGT", "Asia/Sakhalin": "MAGT", "Asia/Kamchatka": "PETT",
+  "Asia/Anadyr": "PETT", "Pacific/Guam": "ChST", "Pacific/Saipan": "ChST", "Pacific/Port_Moresby": "PGT",
+  "Pacific/Guadalcanal": "SBT", "Pacific/Noumea": "NCT", "Pacific/Efate": "VUT", "Pacific/Fiji": "FJT", "Pacific/Majuro": "MHT",
+  "Pacific/Tongatapu": "TOT", "Pacific/Apia": "WST", "Pacific/Kiritimati": "LINT", "Pacific/Pago_Pago": "SST",
+  "Pacific/Tahiti": "TAHT", "America/Havana": ["CST", "CDT"], "America/Panama": "EST", "America/Jamaica": "EST",
+  "America/Cancun": "EST", "America/Guayaquil": "ECT", "America/Rio_Branco": "ACT", "America/Puerto_Rico": "AST",
+  "America/Santo_Domingo": "AST", "America/Caracas": "VET", "America/La_Paz": "BOT", "America/Guyana": "GYT",
+  "America/Manaus": "AMT", "America/Cuiaba": "AMT", "America/Santiago": ["CLT", "CLST"], "America/Montevideo": "UYT",
+  "America/Paramaribo": "SRT", "America/Noronha": "FNT", "Atlantic/Azores": ["AZOT", "AZOST"], "Atlantic/Cape_Verde": "CVT",
+  "America/Regina": "CST", "America/Guatemala": "CST", "America/Costa_Rica": "CST", "America/Hermosillo": "MST",
+  "America/Mazatlan": "MST"
 };
 
 // Zones with more than one IANA name, in order of preference.
@@ -432,6 +530,7 @@ function isDst(date, zone) {
 }
 
 function getAbbreviation(date, zone) {
+  if (zone === "Etc/GMT") return "GMT";
   try {
     const name = partsToObject(fmt(zone, "abbr").formatToParts(date)).timeZoneName || "";
     if (/^[A-Z]{2,5}$/.test(name)) return name;
@@ -440,6 +539,15 @@ function getAbbreviation(date, zone) {
   if (!known) return "";
   if (typeof known === "string") return known;
   return isDst(date, zone) ? known[1] : known[0];
+}
+
+/** True if two zones have the same UTC offsets through the current year (DST included). */
+function sameOffsets(a, b) {
+  const y = new Date().getUTCFullYear();
+  return [0, 3, 6, 9].every((m) => {
+    const d = new Date(Date.UTC(y, m, 15, 12));
+    return getOffsetMinutes(d, a) === getOffsetMinutes(d, b);
+  });
 }
 
 function getLocalTimeZone() {
@@ -562,7 +670,7 @@ function getSearchIndex() {
   Object.keys(ZONE_ALIASES).forEach((z) => addAliases(z, ZONE_ALIASES[z]));
   TZ_REFERENCE.forEach((ref) => {
     addAliases(ref.zone, ref.cities);
-    addAliases(ref.zone, ref.abbr.split("/"));
+    addAliases(ref.zone, abbrKeys(ref.abbr));
     addAliases(ref.zone, [ref.name]);
   });
 
@@ -1455,7 +1563,11 @@ function renderInfoModal(filterText) {
       pill.title = "Add " + city + " clock";
       pill.addEventListener("click", () => {
         closeInfoModal(false);
-        const zone = resolveZone(ref.zone);
+        // Prefer the city's own IANA zone (e.g. Tbilisi -> Asia/Tbilisi) so its badge is right.
+        // Only when its offsets match the card (avoids e.g. San Juan PR -> San Juan, Argentina).
+        const best = searchTimezones(city, 1)[0];
+        const cardZone = resolveZone(ref.zone);
+        const zone = best && best.score >= 105 && sameOffsets(best.zone, cardZone) ? best.zone : cardZone;
         if (hasClock(zone)) highlightCard(findCard(zone));
         else addClock(zone, city);
       });
