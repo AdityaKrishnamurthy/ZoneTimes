@@ -40,7 +40,7 @@ Live clocks for any city on Earth, a converter that understands `IST`, `Tokyo` o
 - **Flexible time entry**: `8`, `8:30`, `0830`, `8:30pm` or 24-hour `20:30`, plus a keyboard-friendly calendar.
 
 ### 📖 Timezone guide
-A searchable reference of 40+ zones, with offsets and major cities. Tap a city to add its clock.
+A searchable reference of **85+ time zones and 470+ major cities** across every continent, each with its offsets. Every abbreviation in it (like `IST Ireland`, `MST Arizona` or `AMT Amazon`) also works in the converter. Tap a city to add its clock.
 
 ### 🎨 Themes
 **Slate** and **Forest Eclipse** (dark), **Cloud** and **Mint Glass** (light). Your first visit follows your device's light/dark setting, and the theme loads before the page paints, so there's no flash.
