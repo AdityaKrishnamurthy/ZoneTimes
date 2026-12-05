@@ -6,14 +6,15 @@
 
 ## Features
 
-- **Live Clocks**: Real-time clocks for 20+ major world time zones.
-- **Mobile Responsive Grid**: Displays 2 clocks per row on mobile screens down to 320px width.
-- **City & Timezone Search**: Search any IANA timezone by city name, abbreviation (IST, PST, UTC), or zone ID.
-- **Custom Clocks**: Save custom clocks to your grid persisted in `localStorage`.
-- **Timezone Converter**: Convert between any two timezones with auto-completion and DD-MM-YYYY date support.
-- **Calendar Picker**: Built-in touch-friendly date selector for mobile and desktop.
-- **Modern Themes**: Glassmorphic themes with interactive theme switcher panel.
-- **Zero Dependencies**: Pure HTML5, Vanilla CSS3, and modern ES6+ JavaScript.
+- **Your Local Time**: A large hero clock with seconds, date, abbreviation and UTC offset.
+- **Live World Clocks**: Each card shows time, day/night, "ahead/behind you", Today/Tomorrow/Yesterday, abbreviation (DST-aware) and UTC offset.
+- **Fully Editable Grid**: Add any IANA timezone, remove any clock (with Undo), sort by your order or by time, reset to defaults. Saved in `localStorage`.
+- **Fast Search**: City, country, abbreviation (IST, PST, CST China) or zone ID, with full keyboard support (↑/↓, Enter, Esc).
+- **Timezone Converter**: Converts live as you type, validates dates and times, explains ambiguous abbreviations, shows the hour difference and day change.
+- **Calendar Picker**: Keyboard-navigable date picker for mobile and desktop.
+- **Themes**: Slate, Forest Eclipse, Cloud and Mint Glass, applied before first paint (no flash). Follows your OS light/dark preference by default.
+- **Accessible**: Labelled controls, focus-trapped modal, ARIA combobox/listbox, visible focus rings, reduced-motion support.
+- **Zero Dependencies**: Pure HTML5, CSS3 and modern JavaScript. Installable as a web app (manifest + icons).
 
 ---
 
@@ -41,7 +42,7 @@ Type a city name (e.g. "Kolkata", "New York"), abbreviation ("PST", "IST"), or t
 Click **Time Converter** to expand the panel. Select From/To timezones by typing and choosing from the dropdown. Pick a date with the calendar icon or enter DD-MM-YYYY manually. Click **Convert** to see the result.
 
 ### Themes
-Click the palette icon (🎨) in the header to choose themes. Your selection is saved automatically.
+Click the palette icon in the header to choose themes. Your selection is saved automatically.
 
 ---
 
