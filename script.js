@@ -119,10 +119,15 @@ const KNOWN_LABELS = {
   "Pacific/Honolulu": "Honolulu, Hawaii"
 };
 
-const DEFAULT_ZONES = [
-  "UTC", "America/Los_Angeles", "America/New_York", "America/Sao_Paulo",
-  "Europe/London", "Europe/Berlin", "Asia/Dubai", "Asia/Kolkata",
-  "Asia/Singapore", "Asia/Tokyo", "Australia/Sydney", "Pacific/Auckland"
+// Default clocks, in order. Your local zone is added first at runtime.
+const DEFAULT_CLOCKS = [
+  { zone: "UTC", label: "UTC – Universal Time" },
+  { zone: "Etc/GMT", label: "GMT – Greenwich Mean Time" },
+  { zone: "America/New_York", label: "New York, USA" },
+  { zone: "Europe/London", label: "London, UK" },
+  { zone: "Asia/Tokyo", label: "Tokyo, Japan" },
+  { zone: "Asia/Shanghai", label: "Beijing, China" },
+  { zone: "Europe/Berlin", label: "Berlin, Germany" }
 ];
 
 // Extra search keywords. Guide cities and abbreviations are added automatically.
@@ -563,7 +568,7 @@ function getSearchIndex() {
 
   let zones = [];
   try { if (Intl.supportedValuesOf) zones = Intl.supportedValuesOf("timeZone"); } catch (e) {}
-  zones = zones.concat(["UTC"], DEFAULT_ZONES, Object.keys(KNOWN_LABELS), Object.keys(ZONE_ALIASES), TZ_REFERENCE.map((r) => r.zone));
+  zones = zones.concat(["UTC"], DEFAULT_CLOCKS.map((c) => c.zone), Object.keys(KNOWN_LABELS), Object.keys(ZONE_ALIASES), TZ_REFERENCE.map((r) => r.zone));
 
   const seen = new Set();
   searchIndex = [];
@@ -643,7 +648,9 @@ function sanitizeClocks(list) {
 }
 
 function defaultClocks() {
-  return DEFAULT_ZONES.map((z) => ({ zone: resolveZone(z), label: getZoneLabel(z) })).filter((c) => zoneSupported(c.zone));
+  const local = localZone ? [{ zone: localZone, label: getZoneLabel(localZone) }] : [];
+  // sanitizeClocks drops unsupported zones and the later duplicate of the local zone.
+  return sanitizeClocks(local.concat(DEFAULT_CLOCKS));
 }
 
 function loadClocks() {
