@@ -449,7 +449,71 @@ function cityFromZone(zone) {
 
 function getZoneLabel(zone) {
   const r = resolveZone(zone);
-  return KNOWN_LABELS[r] || KNOWN_LABELS[zone] || cityFromZone(r);
+  return KNOWN_LABELS[r] || KNOWN_LABELS[zone] || fixedOffsetLabel(r) || cityFromZone(r);
+}
+
+/* ---------- Fixed UTC offsets ("UTC-5", "GMT+5:30", "+05:45") ---------- */
+
+// Real zones with a fixed (no-DST) non-whole-hour offset, used when the browser
+// doesn't accept "+05:30"-style identifiers.
+const FIXED_FRACTIONAL_ZONES = {
+  "-570": "Pacific/Marquesas", "210": "Asia/Tehran", "270": "Asia/Kabul", "330": "Asia/Kolkata",
+  "345": "Asia/Kathmandu", "390": "Asia/Yangon", "525": "Australia/Eucla", "570": "Australia/Darwin"
+};
+
+/** "UTC-5" → -300, "gmt +5:30" → 330, "+0545" → 345. Returns null if not an offset. */
+function parseOffsetQuery(text) {
+  const s = String(text).trim().toLowerCase().replace(/[−–—]/g, "-");
+  const m = s.match(/^(?:utc|gmt|z)?\s*([+-])\s*(\d{1,2})(?::?(\d{2}))?$/);
+  if (!m) return null;
+  const h = +m[2], min = m[3] ? +m[3] : 0;
+  if (h > 14 || min % 15 !== 0 || min > 45) return null;
+  const total = (h * 60 + min) * (m[1] === "-" ? -1 : 1);
+  return total >= -12 * 60 && total <= 14 * 60 ? total : null;
+}
+
+/** IANA-compatible zone for a fixed offset in minutes, or "" if unsupported. */
+function zoneForOffset(mins) {
+  if (mins === 0) return "UTC";
+  if (mins % 60 === 0) {
+    // POSIX-style names: Etc/GMT+5 means UTC-5.
+    const z = "Etc/GMT" + (mins > 0 ? "-" : "+") + Math.abs(mins / 60);
+    if (zoneSupported(z)) return z;
+  }
+  const a = Math.abs(mins);
+  const iso = (mins < 0 ? "-" : "+") + pad2(Math.floor(a / 60)) + ":" + pad2(a % 60);
+  if (zoneSupported(iso)) return iso;
+  const fallback = FIXED_FRACTIONAL_ZONES[String(mins)];
+  return fallback && zoneSupported(fallback) ? fallback : "";
+}
+
+/** Human label for fixed-offset zone ids; "" for normal zones. */
+function fixedOffsetLabel(zone) {
+  let m = zone.match(/^Etc\/GMT([+-])(\d{1,2})$/);
+  if (m) return "UTC" + (m[1] === "+" ? "-" : "+") + (+m[2]);
+  m = zone.match(/^([+-])(\d{2}):(\d{2})$/);
+  if (m) return "UTC" + m[1] + (+m[2]) + (m[3] !== "00" ? ":" + m[3] : "");
+  return "";
+}
+
+/** Results for an offset query: the fixed offset itself, then popular cities currently at it. */
+function offsetResults(mins) {
+  const out = [];
+  const zone = zoneForOffset(mins);
+  if (zone) {
+    out.push({ zone, label: fixedOffsetLabel(zone) || getZoneLabel(zone), score: 200 });
+  }
+  const now = new Date();
+  const seen = new Set(out.map((r) => r.zone));
+  for (const z of Object.keys(KNOWN_LABELS)) {
+    const r = resolveZone(z);
+    if (seen.has(r) || !zoneSupported(r) || fixedOffsetLabel(r) || r === "UTC") continue;
+    if (getOffsetMinutes(now, r) === mins) {
+      seen.add(r);
+      out.push({ zone: r, label: getZoneLabel(r), score: 150 });
+    }
+  }
+  return out;
 }
 
 function getReference(zone) {
@@ -545,6 +609,8 @@ function scoreEntry(entry, q, terms, primaryZone) {
 function searchTimezones(query, limit) {
   const q = query.toLowerCase().replace(/[()]/g, " ").replace(/\s+/g, " ").trim();
   if (!q) return [];
+  const offset = parseOffsetQuery(q);
+  if (offset !== null) return offsetResults(offset).slice(0, limit || 20);
   const terms = q.split(" ");
   const primary = ABBR_MAP[normalizeAbbrQuery(q)];
   const primaryZone = primary ? resolveZone(primary) : "";
@@ -945,7 +1011,10 @@ function createCombobox(opts) {
         const main = el("span", "result-main");
         main.appendChild(el("span", "result-label", item.label));
         const abbr = getAbbreviation(now, item.zone);
-        main.appendChild(el("span", "result-sub", (abbr ? abbr + " · " : "") + formatOffset(getOffsetMinutes(now, item.zone)) + " · " + item.zone.replace(/_/g, " ")));
+        const sub = fixedOffsetLabel(item.zone)
+          ? "Fixed offset · no daylight saving"
+          : (abbr ? abbr + " · " : "") + formatOffset(getOffsetMinutes(now, item.zone)) + " · " + item.zone.replace(/_/g, " ");
+        main.appendChild(el("span", "result-sub", sub));
         opt.appendChild(main);
         if (opts.markAdded && hasClock(item.zone)) opt.appendChild(el("span", "result-added", "Added"));
         else opt.appendChild(el("span", "result-time", formatTime(now, item.zone)));
